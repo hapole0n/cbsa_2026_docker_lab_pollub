@@ -48,3 +48,19 @@ sprawozdanie. Poniżej kolejne kamienie milowe w porządku, w jakim były realiz
 - tabele poleceń Dockera, obrazów Greenbone i zawartości repozytorium;
 - dodatkowe zrzuty ekranu (listy Targets/Tasks w GSA, logowanie Juice Shop);
 - objętość sprawozdania wzrosła z 20 do 24 stron.
+
+## Rozszerzenie — listingi z logów, schematy i pogłębiona analiza raportu GVM
+- nowe schematy czarno-białe: cykl życia kontenera, warstwy obrazu `kali-my-image`
+  według pliku `Dockerfile`, wolumin nazwany a `bind mount`, mapa całego laboratorium;
+- nowe tabele: usługi Metasploitable2 z `nmap -sV` (21 portów), zalecenia utwardzania
+  usług, mapowanie portów usług, parametry skanu w GSA, słownik kluczowych pojęć;
+- pogłębiona analiza raportu GVM z eksportu XML: dalsze podatności klasy High oraz
+  podatności potwierdzone aktywnie (z uwzględnieniem pewności wykrycia QoD);
+- dodatkowe listingi z surowych logów: przebieg budowy obrazu (`buildkit`), pełny wykaz
+  19 obrazów stosu Greenbone, szczegóły publikacji obrazu (`Mounted from`, `digest`);
+- wyjaśnienia „co to daje / dlaczego tak" w rozdziałach teoretycznych i praktycznych;
+- schemat przepływu danych skanowania Greenbone oraz schemat „od powierzchni ataku do obrony w głąb";
+- tabela wpływu progu pewności wykrycia (QoD) na rozkład klas ryzyka;
+- akapity analityczne o bezpieczeństwie: warstwowy model obrony, higiena obrazów, podatności warstwy
+  aplikacyjnej, priorytetyzacja napraw, cykliczność skanowania i higiena rejestru obrazów;
+- objętość sprawozdania wzrosła z 24 do 34 stron (treść, bez powiększania zrzutów).

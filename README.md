@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[![Sprawozdanie: PDF, 24 strony](https://img.shields.io/badge/sprawozdanie-PDF%2C_24_strony-8A2B0E?style=for-the-badge)](sprawozdanie/CBSA_IZIwE_IP_2.3_Kropyva_Sroda_0800.pdf)
+[![Sprawozdanie: PDF, 34 strony](https://img.shields.io/badge/sprawozdanie-PDF%2C_34_strony-8A2B0E?style=for-the-badge)](sprawozdanie/CBSA_IZIwE_IP_2.3_Kropyva_Sroda_0800.pdf)
 ![Politechnika Lubelska: WEiI](https://img.shields.io/badge/Politechnika_Lubelska-WEiI-1C2F7A?style=for-the-badge)
 ![CBSA 2026/2027](https://img.shields.io/badge/CBSA-2026%2F2027-2F6F6F?style=for-the-badge)
 ![Grupa IZIwE IP 2.3](https://img.shields.io/badge/grupa-IZIwE_IP_2.3-1C2F7A?style=for-the-badge)
@@ -186,7 +186,7 @@ Wszystkie zrzuty ekranu w katalogu [`zrzuty/`](zrzuty):
 ```
 .
 ├── sprawozdanie/
-│   ├── CBSA_IZIwE_IP_2.3_Kropyva_Sroda_0800.pdf   # sprawozdanie (24 strony)
+│   ├── CBSA_IZIwE_IP_2.3_Kropyva_Sroda_0800.pdf   # sprawozdanie (34 strony)
 │   ├── generuj_sprawozdanie.py                    # treść sprawozdania
 │   ├── uklad.py                                   # układ strony, listingi, tabele i schematy
 │   └── rysunki/                                   # zrzuty ekranu po kadrowaniu i logo WEiI
@@ -299,7 +299,6 @@ Każdy etap potwierdzają materiały w repozytorium: surowe logi konsoli (`logi/
 ## Kontakt
 
 - **Autor:** Oleh Kropyva — grupa IZIwE IP 2.3, Wydział Elektrotechniki i Informatyki, Politechnika Lubelska
-- **Prowadzący:** dr hab. inż. A. Smolarz
 - **Repozytorium:** [github.com/hapole0n/cbsa_2026_docker_lab_pollub](https://github.com/hapole0n/cbsa_2026_docker_lab_pollub)
 
 <p align="right">(<a href="#readme-top">powrót na górę</a>)</p>

@@ -450,6 +450,177 @@ class SchematGreenbone(Schemat):
         self._txt(SZER / 2, 6, "GVM/OpenVAS: wykryte usługi i wersje porównywane z bazami podatności (feedy)", 8.2, "TNR-B")
 
 
+class SchematCykl(Schemat):
+    """Cykl życia kontenera: create / run / start / stop / rm / prune."""
+    def __init__(self):
+        super().__init__(100)
+
+    def draw(self):
+        bw, bh, y = 80, 26, 28
+        xs = [i * 101 for i in range(5)]
+        flagi = [dict(szare=True), {}, {}, {}, dict(kropki=True)]
+        nazwy = ["Obraz", "Created", "Running", "Stopped", "usunięty"]
+        for x, nz, fl in zip(xs, nazwy, flagi):
+            self._box(x, y, bw, bh, "*" + nz, 8.6, **fl)
+        for i, p in enumerate(["create", "start", "stop", "rm"]):
+            x1, x2 = xs[i] + bw, xs[i + 1]
+            self._arrow(x1, y + bh / 2, x2, y + bh / 2)
+            self._txt((x1 + x2) / 2, y + bh + 3, p, 7.6)
+        yR = y + bh + 24
+        c = self.canv; c.setStrokeColor(colors.black); c.setLineWidth(0.6); c.setDash(1, 2)
+        c.line(xs[0] + bw / 2, y + bh, xs[0] + bw / 2, yR)
+        c.line(xs[2] + bw / 2, y + bh, xs[2] + bw / 2, yR); c.setDash()
+        self._arrow(xs[0] + bw / 2, yR, xs[2] + bw / 2, yR)
+        self._txt((xs[0] + xs[2]) / 2 + bw / 2, yR + 3, "run = create + start", 7.8, "TNR-I")
+        self._txt(SZER / 2, 6, "docker container prune usuwa wszystkie zatrzymane kontenery", 7.8)
+
+
+class SchematObrazKali(Schemat):
+    """Warstwy obrazu kali-my-image odpowiadające instrukcjom Dockerfile."""
+    def __init__(self):
+        super().__init__(140)
+
+    def draw(self):
+        bw = 330; x = SZER / 2 - bw / 2
+        warstwy = [
+            ("FROM kalilinux/kali-rolling — obraz bazowy (124 MB)", True),
+            ("RUN — lustro zapasowe Kali (sources.list)", False),
+            ("RUN apt-get install — nmap, metasploit, apache2, hydra, sqlmap…", False),
+            ("EXPOSE 80 — deklaracja portu serwera Apache", False),
+            ("CMD apachectl -D FOREGROUND — start usługi z kontenerem", False),
+        ]
+        y, h = 6, 20
+        for t, baza in warstwy:
+            self._box(x, y, bw, h, t, 7.7, szare=baza, gruba=baza)
+            y += h + 4
+        gora = 6 + 5 * (h + 4) - 4
+        self._arrow(x + bw + 14, 6, x + bw + 14, gora)
+        self._txt(x + bw + 42, (6 + gora) / 2 - 2, "kolejne", 7.4)
+        self._txt(x + bw + 42, (6 + gora) / 2 - 12, "warstwy", 7.4)
+
+
+class SchematWolumin(Schemat):
+    """Wolumin nazwany (współdzielony) vs montowanie katalogu hosta (bind mount)."""
+    def __init__(self):
+        super().__init__(158)
+
+    def draw(self):
+        cw = (SZER - 34) / 2
+        c = self.canv; c.setStrokeColor(colors.black); c.setLineWidth(0.6); c.setDash(2, 3)
+        c.line(cw + 17, 8, cw + 17, self.wys - 24); c.setDash()
+        # LEWA: wolumin nazwany
+        self._txt(cw / 2, self.wys - 10, "Wolumin nazwany (zarządza Docker)", 8.6, "TNR-B")
+        cwb = (cw - 14) / 2
+        self._box(0, self.wys - 60, cwb, 30, "*kontener A", 7.8)
+        self._box(cw - cwb, self.wys - 60, cwb, 30, "*kontener B", 7.8)
+        self._box(cw / 2 - 60, 30, 120, 30, ["*wolumin „shared”", "/var/lib/docker/volumes"], 7.2, szare=True)
+        self._arrow(cwb / 2, self.wys - 60, cw / 2 - 24, 60)
+        self._arrow(cw - cwb / 2, self.wys - 60, cw / 2 + 24, 60)
+        self._txt(cw / 2, 16, "dane trwają niezależnie od kontenerów", 7.3)
+        # PRAWA: bind mount
+        rx = cw + 34
+        self._txt(rx + cw / 2, self.wys - 10, "Montowanie katalogu hosta (bind mount)", 8.6, "TNR-B")
+        bw2 = 150
+        self._box(rx + cw / 2 - bw2 / 2, self.wys - 60, bw2, 30, ["*katalog hosta", "$HOME/storage"], 7.2, szare=True)
+        self._box(rx + cw / 2 - bw2 / 2, 36, bw2, 30, ["*kontener", "/root"], 7.8)
+        self._arrow(rx + cw / 2, self.wys - 60, rx + cw / 2, 66, dwustronna=True)
+        self._txt(rx + cw / 2, 20, "ten sam katalog po obu stronach", 7.3)
+
+
+class SchematLab(Schemat):
+    """Mapa laboratorium — segmenty sieci Dockera i uruchomione w nich kontenery."""
+    def __init__(self):
+        super().__init__(206)
+
+    def draw(self):
+        self._txt(SZER / 2, self.wys - 12, "całość w maszynie wirtualnej Ubuntu 20.04 → silnik Docker", 7.8, "TNR-I")
+        cw = (SZER - 16) / 2
+        ch, yt, yb = 58, 110, 42
+        self._box(0, yt, cw, ch,
+                  ["*sieć użytkownika „nauka”", "kali  —  atakujący", "metasploitable2  —  cel"], 8.0)
+        self._box(SZER - cw, yt, cw, ch,
+                  ["*stos Greenbone (compose _default)", "ospd-openvas, gvmd, GSA,", "pg-gvm, redis, nginx, itd."],
+                  8.0, szare=True)
+        self._box(0, yb, cw, ch,
+                  ["*sieć „laboratorium”", "metasploitable2  —  ospd-openvas", "(wspólna sieć na czas skanu)"], 8.0)
+        self._box(SZER - cw, yb, cw, ch,
+                  ["*sieć Compose (WordPress)", "wordpress_cms  (:8080)", "database_mysql  (3306, wewn.)"], 8.0)
+        bw = (SZER - 16) / 3
+        self._box(0, 6, bw, 26, "*DVWA  (:80)", 7.8)
+        self._box((SZER - bw) / 2, 6, bw, 26, "*Juice Shop  (:3000)", 7.8)
+        self._box(SZER - bw, 6, bw, 26, "*kali-my-image / Apache (:8080)", 7.4)
+
+
+class SchematPrzeplywGVM(Schemat):
+    """Przepływ danych skanu Greenbone: GSA -> gvmd -> ospd-openvas -> cel; feedy, magazyn, raport."""
+    def __init__(self):
+        super().__init__(190)
+
+    def draw(self):
+        bw, bh, yt = 112, 44, 128
+        xs = [i * 124 for i in range(4)]  # 0, 124, 248, 372 (+112 = 484 = SZER)
+        boxes = [
+            (["*GSA", "interfejs webowy (HTTPS)"], False),
+            (["*gvmd", "menedżer zadań", "i raportów"], False),
+            (["*ospd-openvas", "+ openvas-scanner", "silnik skanujący"], False),
+            (["*Cel: metasploitable", "172.20.0.2", "otwarte usługi TCP"], True),
+        ]
+        for x, (t, sz) in zip(xs, boxes):
+            self._box(x, yt, bw, bh, t, 7.8, szare=sz)
+        # potok dwukierunkowy: polecenia w prawo, wyniki w lewo do gvmd
+        ety = ["zlecenie / raport", "zadanie skanu", "testy / odpowiedzi"]
+        for i, lab in enumerate(ety):
+            x1, x2 = xs[i] + bw, xs[i + 1]
+            self._arrow(x1, yt + bh / 2, x2, yt + bh / 2, dwustronna=True)
+            self._txt((x1 + x2) / 2, yt + bh + 4, lab, 6.9)
+        # dolny rząd zasilający: raport (pod GSA), magazyn (pod gvmd), feedy (pod ospd)
+        yb, hb = 40, 34
+        self._box(xs[0], yb, bw, hb, ["*Raport GVM", "601 wyników, maks. CVSS 10,0"], 7.0)
+        self._box(xs[1], yb, bw, hb, ["*pg-gvm + redis", "zapis stanu i wyników"], 7.0, szare=True)
+        self._arrow(xs[1] + bw / 2, yb + hb, xs[1] + bw / 2, yt, dwustronna=True)
+        self._box(xs[2], yb, bw, hb, ["*Feedy podatności", "NVT, SCAP/CVE, CERT"], 7.0)
+        self._arrow(xs[2] + bw / 2, yb + hb, xs[2] + bw / 2, yt)
+        self._arrow(xs[1] + 8, yt, xs[0] + bw - 8, yb + hb)  # gvmd -> raport
+        self._txt(SZER / 2, 6,
+                  "Operator zleca zadanie w GSA; silnik bada cel testami z feedów, a wyniki wracają przez gvmd do raportu.",
+                  7.4, "TNR-I")
+
+
+class SchematObronaWGlab(Schemat):
+    """Powierzchnia ataku celu (nmap) odwzorowana na warstwy obrony; dwie bariery przekrojowe."""
+    def __init__(self):
+        super().__init__(224)
+
+    def draw(self):
+        # pasek górny i dolny — bariery przekrojowe (pełna szerokość)
+        self._box(0, 198, SZER, 18,
+                  "*Segmentacja sieci — wydzielone sieci Dockera; udostępniać tylko niezbędne porty", 7.2)
+        self._box(0, 8, SZER, 18,
+                  "*Najmniejsze uprawnienia — tryb rootless; dostęp do Dockera = dostęp administratora", 7.2)
+        # nagłówki kolumn
+        self._txt(115, 186, "Powierzchnia ataku (usługi celu, tab 8.1)", 7.4, "TNR-B")
+        self._txt(369, 186, "Warstwa obrony", 7.4, "TNR-B")
+        lewe = [
+            (["*Usługi tekstem jawnym", "telnet (23), rlogin/rsh (513/514)"], 7.2),
+            (["*Przestarzałe serwery i aplikacje",
+              "Apache 2.2.8 (80), ProFTPD 1.3.1 (2121), Samba 3.x (139/445)"], 6.7),
+            (["*Bazy danych z domyślnym hasłem", "MySQL (3306), PostgreSQL (5432)"], 7.2),
+            (["*Usługi z niezaufanego źródła", "vsftpd 2.3.4 (21), UnrealIRCd (6667), ingreslock (1524)"], 6.9),
+        ]
+        prawe = [
+            (["*Szyfrowanie i wyłączanie", "SSH zamiast telnetu i r-*; usunąć usługi r-*"], 7.0),
+            (["*Aktualizacja", "aktualne wersje; usunąć zbędne moduły i aplikacje"], 7.0),
+            (["*Silne uwierzytelnianie", "unikalne hasła; brak nasłuchu publicznego"], 7.0),
+            (["*Zaufane źródła", "z zaufanych repozytoriów; weryfikować pakiety"], 7.0),
+        ]
+        ys = [152, 116, 80, 44]
+        cw, h = 230, 30
+        for y, (lt, lf), (rt, rf) in zip(ys, lewe, prawe):
+            self._box(0, y, cw, h, lt, lf)
+            self._box(SZER - cw, y, cw, h, rt, rf, szare=True)
+            self._arrow(cw, y + h / 2, SZER - cw, y + h / 2)
+
+
 def schemat(nr, tytul, obiekt, zrodlo="opracowanie własne."):
     return [Blok("Rysunek", nr, tytul, obiekt, zrodlo)]
 

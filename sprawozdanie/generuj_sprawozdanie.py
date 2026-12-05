@@ -6,7 +6,9 @@ Rysunki/listingi/tabele numerowane numerem sekcji: Rysunek <sekcja>.<n>."""
 from collections import defaultdict
 import uklad as u
 from uklad import (P, Naglowek, punkty,
-                   SchematVM, SchematWarstwy, SchematSiec, SchematGreenbone)
+                   SchematVM, SchematWarstwy, SchematSiec, SchematGreenbone,
+                   SchematCykl, SchematObrazKali, SchematWolumin, SchematLab,
+                   SchematPrzeplywGVM, SchematObronaWGlab)
 from reportlab.platypus import Spacer, CondPageBreak
 
 META = dict(
@@ -19,7 +21,7 @@ META = dict(
     PRZEDMIOT="Cyberbezpieczeństwo systemów automatyki",
     NAGL_GRUPA="IZIwE - grupa IP 2.3",
     NAZWISKA_NAGL="O. Kropyva",
-    PROWADZACY="dr hab. inż. A. Smolarz",
+    PROWADZACY="",
 )
 LOGO = "rysunki/weii.png"
 REPO = "https://github.com/hapole0n/cbsa_2026_docker_lab_pollub"
@@ -94,6 +96,13 @@ def tresc():
             "ograniczają i rozliczają zasoby (czas procesora, pamięć, wejście-wyjście), tak aby jeden kontener nie "
             "zagłodził pozostałych. Oba mechanizmy należą do jądra Linux — i właśnie dlatego kontener może "
             "obejść się bez własnego jądra.")]
+    f += [P("Wybór między obiema technologiami jest w istocie wyborem kompromisu. Tam, gdzie potrzebna jest "
+            "najsilniejsza izolacja — uruchamianie kodu niezaufanego lub oddzielenie środowisk o różnych "
+            "wymaganiach bezpieczeństwa — lepszym rozwiązaniem pozostaje maszyna wirtualna z własnym jądrem. "
+            "Kontenery wybiera się tam, gdzie liczą się gęstość, szybkość i powtarzalność, a współdzielone jądro "
+            "jest akceptowalnym ryzykiem. W praktyce obie technologie się łączy: kontenery uruchamia się "
+            "<i>wewnątrz</i> maszyny wirtualnej — tak jak w niniejszym ćwiczeniu — co daje jednocześnie wygodę "
+            "kontenerów i dodatkową warstwę izolacji od systemu gospodarza.")]
     f += [P("Najważniejsze różnice między obydwoma rozwiązaniami podsumowuje tabela&nbsp;2.1.")]
     f += tbl(2, "Konteneryzacja a wirtualizacja — najważniejsze różnice",
              [["Cecha", "Maszyna wirtualna", "Kontener"],
@@ -119,6 +128,13 @@ def tresc():
             "użytkowników (np.&nbsp;<i>kalilinux/kali-rolling</i>).")]
     f += sch(2, "Warstwowa budowa obrazu i zapisywalna warstwa kontenera", SchematWarstwy())
 
+    f += [P("Skoro uruchomienie obrazu jest zaufaniem jego twórcy, integralność obrazów można dodatkowo "
+            "weryfikować kryptograficznie. Rejestry udostępniają skróty (<i>digest</i>) jednoznacznie "
+            "identyfikujące zawartość, a mechanizm podpisów (<i>Docker&nbsp;Content&nbsp;Trust</i>) pozwala "
+            "sprawdzić, że obraz pochodzi od oczekiwanego wydawcy i nie został podmieniony. W połączeniu z "
+            "pobieraniem wyłącznie z zaufanych źródeł jest to podstawowa obrona przed atakami na łańcuch dostaw "
+            "oprogramowania.")]
+
     f += H2("2.3", "Sieci kontenerowe")
     f += [P("Docker po instalacji tworzy trzy domyślne sieci. Pierwsza z nich, <b>bridge</b>, to prywatna sieć wirtualna, w której "
             "kontenery otrzymują adresy z własnej podsieci i wychodzą na zewnątrz przez NAT (tryb domyślny). "
@@ -131,6 +147,12 @@ def tresc():
             "cele treningowe w jednym, odseparowanym segmencie i ograniczyć do niego ruch testowy. Sieć użytkownika "
             "typu <i>bridge</i> nadal pozwala kontenerom łączyć się z siecią zewnętrzną przez NAT; pełne odcięcie "
             "segmentu zapewnia dopiero opcja <i>--internal</i>.")]
+
+    f += [P("Każdy port opublikowany na gospodarzu (opcja <i>-p</i>) powiększa powierzchnię ataku — udostępnia "
+            "usługę kontenera poza jego siecią. Dlatego publikuje się tylko porty rzeczywiście potrzebne, a "
+            "usługi pomocnicze (np.&nbsp;bazy danych) pozostawia się widoczne wyłącznie w sieci wewnętrznej. "
+            "Zasadę tę zastosowano przy aplikacji WordPress, w której baza MySQL nie ma portu wystawionego na "
+            "hosta (sekcja&nbsp;13).")]
 
     f += H2("2.4", "Woluminy — trwałość danych")
     f += [P("Ponieważ zapisywalna warstwa kontenera znika razem z nim, dane trwałe lub współdzielone umieszcza "
@@ -147,6 +169,35 @@ def tresc():
             "śladu) oraz separację (skany i ćwiczenia ataków kierowane są wyłącznie do celów w laboratorium). Należy pamiętać, że izolacja "
             "kontenera jest słabsza niż maszyny wirtualnej — dlatego podatnych usług nie wystawia się do sieci "
             "publicznej, a dostęp ogranicza do wydzielonego segmentu.")]
+
+    f += [P("Słabsza izolacja kontenera nie oznacza, że pozostaje się na niej samej — stosuje się warstwowy "
+            "model obrony, w którym kilka niezależnych barier ogranicza skutki ewentualnego przełamania. Pierwszą "
+            "warstwę stanowi w tym ćwiczeniu maszyna wirtualna z własnym jądrem, drugą — wydzielona sieć "
+            "użytkownika zamykająca ruch testowy w jednym segmencie, a trzecią sama izolacja kontenera oparta na "
+            "przestrzeniach nazw i grupach kontrolnych. Powierzchnię ataku samego kontenera można dodatkowo "
+            "ograniczać mechanizmami jądra i Dockera: zawężeniem nadanych procesowi zdolności (capabilities), "
+            "domyślnym profilem seccomp ograniczającym dostępne wywołania systemowe, uruchamianiem usługi bez "
+            "uprawnień roota oraz uruchamianiem kontenera z systemem plików dostępnym tylko do odczytu. Każdy z "
+            "tych środków zmniejsza to, co napastnik mógłby osiągnąć po opanowaniu procesu w kontenerze, w "
+            "szczególności jego oddziaływanie na współdzielone jądro. Obowiązuje tu prosta zależność: im mniej "
+            "nadanych uprawnień i otwartych dróg, tym mniejszy zasięg potencjalnego naruszenia. Żaden pojedynczy "
+            "mechanizm nie jest przy tym uznawany za wystarczający — dopiero ich nałożenie daje izolację "
+            "odpowiednią dla laboratorium badającego celowo podatne systemy.")]
+
+    f += [P("Pojęcia używane w dalszej części sprawozdania zestawia dla porządku tabela&nbsp;2.2.")]
+    f += tbl(2, "Kluczowe pojęcia używane w sprawozdaniu",
+             [["Pojęcie", "Znaczenie"],
+              ["Obraz / kontener", "niezmienny szablon tylko do odczytu / jego uruchomiona instancja"],
+              ["Warstwa", "przyrostowa, współdzielona część obrazu tworzona przez instrukcję Dockerfile"],
+              ["Rejestr / digest", "repozytorium obrazów (np. DockerHub) / skrót jednoznacznie identyfikujący obraz"],
+              ["Wolumin / bind mount", "trwałe dane zarządzane przez Dockera / podpięty katalog hosta"],
+              ["namespaces / cgroups", "mechanizmy jądra: izolacja widoku zasobów / ograniczanie zasobów"],
+              ["Sieć bridge", "prywatna sieć wirtualna kontenerów z dostępem na zewnątrz przez NAT"],
+              ["CVE", "identyfikator znanej podatności w publicznym katalogu (np. CVE-2007-2447)"],
+              ["CVSS", "ocena dotkliwości podatności w skali 0–10"],
+              ["QoD", "pewność wykrycia podatności przez skaner (Quality of Detection, w %)"],
+              ["NVT / SCAP / feed", "test podatności OpenVAS / dane m.in. o CVE / regularnie aktualizowana baza"]],
+             [1.9, 5.1], wyrownanie=["L", "L"], rozmiar=8.2)
 
     # ===================================================== 3. Środowisko
     f += H1("3", "Środowisko testowe")
@@ -184,6 +235,11 @@ def tresc():
              "$ docker --version   # przed instalacją (sekcja 4)\n"
              "docker: polecenie nie znalezione",
              "Weryfikacja parametrów maszyny wirtualnej przed instalacją Dockera.")
+
+    f += [P("Całościowy układ stanowiska — segmenty sieci Dockera i uruchomione w nich cele — przedstawia "
+            "rysunek&nbsp;3.1. Poszczególne elementy (sieci użytkownika, aplikacje treningowe, skaner Greenbone) "
+            "omówiono szczegółowo w kolejnych sekcjach; mapa służy jako orientacja w całości laboratorium.")]
+    f += sch(3, "Mapa laboratorium — segmenty sieci Dockera i ich kontenery", SchematLab())
 
     # ===================================================== 4. Instalacja (rozdz. 2)
     f += H1("4", "Instalacja Dockera (rozdział 2 książki)")
@@ -253,6 +309,19 @@ def tresc():
             "<i>/etc/apt/keyrings</i> (polecenie <i>apt-key</i> jest wycofywane). Zainstalowano silnik "
             "w wersji 28.1.1. Zmianę sposobu dodawania klucza odnotowano w sekcji&nbsp;20.")]
 
+    f += [P("<b>Konsekwencja dla bezpieczeństwa.</b> Dodanie konta do grupy <i>docker</i> jest wygodne, ale w "
+            "praktyce zrównuje je w prawach z administratorem: kto może wydawać polecenia Dockerowi, ten może "
+            "uruchomić kontener montujący cały system plików gospodarza i tą drogą przejąć nad nim pełną kontrolę. "
+            "W laboratorium jest to akceptowalne, lecz na serwerze produkcyjnym dostęp do grupy <i>docker</i> "
+            "traktuje się równie restrykcyjnie jak dostęp do konta <i>root</i>. Instalacja z oficjalnego, "
+            "podpisanego repozytorium (klucz GPG w <i>keyring</i>) zapewnia natomiast integralność samego silnika "
+            "— pakiety pochodzą z zaufanego źródła, a nie z przypadkowego lustra.")]
+
+    f += [P("W środowiskach produkcyjnych coraz częściej stosuje się dodatkowo tryb <i>rootless</i>, w którym sam "
+            "demon Dockera pracuje bez uprawnień administratora — ogranicza to skutki ewentualnego przełamania "
+            "kontenera. W laboratorium pozostano przy trybie standardowym z grupą <i>docker</i>, który jest "
+            "wystarczający do celów dydaktycznych, a zarazem dobrze ilustruje omówione wyżej ryzyko.")]
+
     # ===================================================== 5. Obrazy (rozdz. 3)
     f += H1("5", "Obrazy Dockera (rozdział 3 książki)")
     f += [P("Zapoznano się z pobieraniem, przeglądaniem i usuwaniem obrazów. Pobrano obraz oficjalny "
@@ -293,6 +362,14 @@ def tresc():
             "<i>latest</i>. Rozmiary pokazują też koszt warstw dodawanych w <i>Dockerfile</i>: bazowy obraz Kali zajmuje "
             "124&nbsp;MB, a własny obraz <i>kali-my-image</i> z doinstalowanymi narzędziami — "
             "3,5&nbsp;GB (listing&nbsp;11.1).")]
+
+    f += [P("<b>Pochodzenie obrazu ma znaczenie.</b> Rejestr udostępnia zarówno obrazy oficjalne (oznaczone w "
+            "kolumnie <i>OFFICIAL</i>), jak i obrazy dowolnych użytkowników, których nikt nie weryfikuje. "
+            "Uruchomienie obrazu jest w istocie zaufaniem jego autorowi, dlatego pobiera się je ze znanych źródeł "
+            "i przypina do konkretnego znacznika lub skrótu (<i>digest</i>), zamiast polegać na ruchomym "
+            "<i>latest</i>. Widoczne na listingu&nbsp;5.1 odległe daty utworzenia wynikają z celowo wyzerowanego "
+            "znacznika czasu w obrazach budowanych powtarzalnie — to przypomnienie, że metadanych obrazu nie "
+            "należy mylić z jego faktyczną aktualnością, którą ocenia się po wersji zawartego oprogramowania.")]
 
     # ===================================================== 6. Kontenery (rozdz. 4)
     f += H1("6", "Kontenery (rozdział 4 książki)")
@@ -340,6 +417,13 @@ def tresc():
              "5.15.0-139-generic",
              "Kontener Kali — ta sama wersja jądra w kontenerze i na hoście.")
 
+    f += sch(6, "Cykl życia kontenera — od obrazu do usunięcia", SchematCykl())
+    f += [P("Zależności między tymi stanami podsumowuje rysunek&nbsp;6.1. Polecenie <i>run</i> jest skrótem na "
+            "<i>create</i>&nbsp;+&nbsp;<i>start</i>, a zatrzymany kontener nie znika — nadal zajmuje miejsce na "
+            "dysku i można go ponownie uruchomić albo usunąć (<i>rm</i>); zbiorczo porządkuje je "
+            "<i>container&nbsp;prune</i>. Ta jawna granica między stanami „utworzony”, „działający” i "
+            "„zatrzymany” jest podstawą traktowania kontenera jako zasobu jednorazowego: cel treningowy lub "
+            "sondę powołuje się na czas zadania i kasuje bez śladu, nie pozostawiając zmian w systemie gospodarza.")]
     f += [P("Najczęściej używane w ćwiczeniu polecenia Dockera — od pracy z obrazami po aplikacje "
             "wielokontenerowe — zestawia dla przejrzystości tabela&nbsp;6.1.")]
     f += tbl(6, "Wybrane polecenia Dockera używane w ćwiczeniu",
@@ -353,6 +437,12 @@ def tresc():
               ["docker compose up -d", "uruchomienie aplikacji wielokontenerowej w tle"],
               ["docker login / push / pull", "logowanie do rejestru, wysłanie i pobranie obrazu"]],
              [2.4, 4.1], wyrownanie=["L", "L"], rozmiar=8.4)
+
+    f += [P("Kontener uruchamia się w trybie dołączonym (wyjście widoczne na terminalu) lub odłączonym "
+            "(<i>-d</i>, praca w tle). Do działającego kontenera można zajrzeć poleceniem <i>docker&nbsp;logs</i> "
+            "albo wejść do jego powłoki przez <i>docker&nbsp;exec</i>. Ta obserwowalność ma znaczenie dla "
+            "bezpieczeństwa — pozwala sprawdzić, co usługa faktycznie robi, i wprowadzić zmianę bez zatrzymywania "
+            "jej pracy, co wykorzystano m.in. przy edycji konfiguracji PHP w sekcji&nbsp;9.")]
 
     # ===================================================== 7. Sieci (rozdz. 5)
     f += H1("7", "Sieci kontenerowe (rozdział 5 książki)")
@@ -383,6 +473,19 @@ def tresc():
             "w sieci <i>nauka</i> (listing&nbsp;8.1), a serwer WordPress łączył się z bazą po nazwie usługi "
             "(listing&nbsp;13.1). Odstępstwo odnotowano w sekcji&nbsp;20.")]
 
+    f += [P("<b>Co to daje.</b> Przeniesienie celów do osobnej sieci użytkownika (w dalszych ćwiczeniach — sieci "
+            "<i>nauka</i>) to nie tylko wygoda adresowania po nazwach, lecz przede wszystkim <b>ograniczenie "
+            "zasięgu</b>: ruch skanera i podatne usługi zamykają się w jednym segmencie, odseparowanym od sieci "
+            "domyślnej i pozostałych kontenerów. Dzięki temu ćwiczenia ofensywne nie wykraczają poza wyznaczony "
+            "obszar, a całą sieć można po zajęciach usunąć jednym poleceniem. Jest to praktyczne zastosowanie "
+            "segmentacji — jednej z podstawowych metod ograniczania skutków ewentualnego włamania.")]
+
+    f += [P("Domyślna sieć <i>bridge</i> łączy ze sobą wszystkie podłączone do niej kontenery, co bywa "
+            "niepożądane. Utworzenie osobnej sieci użytkownika dla każdej grupy usług wyznacza wyraźne granice "
+            "między nimi, a opcja <i>--internal</i> pozwala dodatkowo odciąć segment od świata zewnętrznego, gdy "
+            "cel ćwiczenia nie wymaga dostępu do internetu. Jest to prosty sposób na realizację zasady "
+            "minimalnej łączności: usługi widzą tylko to, co muszą.")]
+
     # ===================================================== 8. Metasploitable2 (rozdz. 6)
     f += H1("8", "Metasploitable2 w wydzielonej sieci (rozdział 6 książki)")
     f += [P("Metasploitable2 to <b>celowo podatny</b> system treningowy — maszyna z dużą liczbą przestarzałych "
@@ -409,6 +512,65 @@ def tresc():
              "6667/tcp open  irc         UnrealIRCd                  <-- podatny (backdoor)\n"
              "Nmap done: 1 IP address (1 host up) scanned in 153.09 seconds",
              "Inwentaryzacja usług celu (<i>nmap -sV</i>) — wersje istotne dla bezpieczeństwa.")
+    f += [P("Pełną listę 21 otwartych portów wraz z rozpoznanymi usługami i ich wersjami zestawia "
+            "tabela&nbsp;8.1 — to ona wyznacza powierzchnię ataku celu. Dla wielu usług skaner odczytał "
+            "dokładną, przestarzałą wersję (np. <i>vsftpd&nbsp;2.3.4</i>, <i>Apache&nbsp;2.2.8</i>, "
+            "<i>MySQL&nbsp;5.0.51a</i>), co bezpośrednio wskazuje znane podatności.")]
+    f += tbl(8, "Usługi Metasploitable2 wykryte poleceniem nmap -sV (21 otwartych portów)",
+             [["Port", "Usługa", "Wersja / uwagi"],
+              ["21/tcp", "ftp", "vsftpd 2.3.4"],
+              ["22/tcp", "ssh", "OpenSSH 4.7p1 Debian 8ubuntu1 (protocol 2.0)"],
+              ["23/tcp", "telnet", "Linux telnetd"],
+              ["25/tcp", "smtp", "Postfix smtpd"],
+              ["80/tcp", "http", "Apache httpd 2.2.8 ((Ubuntu) DAV/2)"],
+              ["111/tcp", "rpcbind", "2 (RPC #100000)"],
+              ["139/tcp", "netbios-ssn", "Samba smbd 3.X - 4.X (workgroup: WORKGROUP)"],
+              ["445/tcp", "netbios-ssn", "Samba smbd 3.X - 4.X (workgroup: WORKGROUP)"],
+              ["512/tcp", "exec?", "—"],
+              ["513/tcp", "login", "—"],
+              ["514/tcp", "tcpwrapped", "—"],
+              ["1099/tcp", "java-rmi", "GNU Classpath grmiregistry"],
+              ["1524/tcp", "ingreslock?", "— (typowy port backdoora)"],
+              ["2121/tcp", "ftp", "ProFTPD 1.3.1"],
+              ["3306/tcp", "mysql", "MySQL 5.0.51a-3ubuntu5"],
+              ["5432/tcp", "postgresql", "PostgreSQL DB 8.3.0 - 8.3.7"],
+              ["5900/tcp", "vnc", "VNC (protocol 3.3)"],
+              ["6000/tcp", "X11", "(access denied)"],
+              ["6667/tcp", "irc", "UnrealIRCd"],
+              ["8009/tcp", "ajp13", "Apache Jserv (Protocol v1.3)"],
+              ["8180/tcp", "http", "Apache Tomcat/Coyote JSP engine 1.1"]],
+             [0.9, 1.7, 3.8], wyrownanie=["L", "L", "L"], rozmiar=8.0)
+    f += [P("Samo rozpoznanie wersji (<i>-sV</i>) jest tu kluczowe: to wersja, a nie numer portu, decyduje o "
+            "podatności — ta sama usługa w nowszym wydaniu może być w pełni bezpieczna. Dlatego pierwszym krokiem "
+            "obrony jest rzetelna inwentaryzacja usług: nie da się zabezpieczyć czegoś, o czym nie wiadomo, że "
+            "działa i w jakiej wersji.")]
+    f += [P("Konkretne zalecenia utwardzania (<i>hardening</i>) dla najważniejszych wykrytych usług zestawia "
+            "tabela&nbsp;8.2 — w ujęciu „usługa&nbsp;→ dlaczego ryzykowna&nbsp;→ zalecenie”, niezależnie od "
+            "pojedynczych identyfikatorów CVE (te analizuje sekcja&nbsp;15).")]
+    f += tbl(8, "Zalecenia utwardzania dla usług wykrytych na celu",
+             [["Usługa (port)", "Dlaczego ryzykowna", "Zalecenie utwardzania"],
+              ["FTP — vsftpd, ProFTPD (21, 2121)",
+               "przestarzałe wersje ze znanymi lukami",
+               "zaktualizować lub wyłączyć; wymusić FTPS/SFTP"],
+              ["Telnet (23)",
+               "logowanie i dane przesyłane tekstem jawnym",
+               "wyłączyć usługę; zastąpić ją SSH"],
+              ["Usługi r-* — rlogin/rsh (513, 514)",
+               "uwierzytelnianie oparte na zaufaniu, bez szyfrowania",
+               "wyłączyć; zastąpić SSH z uwierzytelnianiem kluczem"],
+              ["SMB / Samba (139, 445)",
+               "stare wersje z podatnościami zdalnego wykonania kodu",
+               "aktualizować; wyłączyć nieużywane udziały; ograniczyć dostęp"],
+              ["HTTP / PHP — Apache 2.2.8 (80)",
+               "przestarzały serwer i interpreter z licznymi CVE",
+               "aktualizować; usunąć zbędne moduły i aplikacje (phpMyAdmin)"],
+              ["Bazy danych — MySQL, PostgreSQL (3306, 5432)",
+               "słabe lub domyślne hasła, nasłuch publiczny",
+               "silne hasła; nie wystawiać portu na zewnątrz; restrykcyjny dostęp"],
+              ["IRC — UnrealIRCd (6667)",
+               "wersja z potwierdzonym backdoorem",
+               "usunąć i zainstalować pakiet z zaufanego źródła"]],
+             [2.1, 2.9, 3.0], rozmiar=7.8)
     f += [P("<b>Wniosek obronny.</b> Celem tej części nie jest „atak”, lecz zrozumienie, jak rozpoznać "
             "powierzchnię ataku i jak ją ograniczyć: aktualizować oprogramowanie, wyłączać zbędne i przestarzałe "
             "usługi (telnet, r-usługi), wymuszać protokoły szyfrowane (SSH zamiast telnetu i rloginu) oraz ograniczać "
@@ -447,6 +609,20 @@ def tresc():
              "$ docker cp php.ini dvwa:/etc/php/7.0/apache2/php.ini && docker exec dvwa service apache2 restart",
              "Modyfikacja <i>php.ini</i> wewnątrz kontenera i przez <i>docker cp</i>.")
 
+    f += [P("<b>Po co celowo podatna aplikacja.</b> DVWA zawiera wbudowane, włączane podatności oraz przełącznik "
+            "poziomu bezpieczeństwa (<i>low/medium/high</i>), dzięki czemu tę samą lukę można obejrzeć w wersji "
+            "podatnej i w wersji zabezpieczonej. Widoczny na stronie <i>Setup Check</i> parametr "
+            "<i>allow_url_include</i> to przykład ustawienia PHP, które dopiero po włączeniu umożliwia ćwiczenia "
+            "z dołączania plików (RFI) — stąd w stanie wyjściowym pozostaje wyłączone. Tak przygotowaną aplikację "
+            "uruchamia się wyłącznie lokalnie, w wydzielonej sieci laboratorium; jej udostępnienie w sieci "
+            "publicznej byłoby równoznaczne z zaproszeniem napastnika.")]
+
+    f += [P("Polecenie <i>docker&nbsp;cp</i> kopiuje pliki między hostem a kontenerem w obie strony. Jest "
+            "wygodne, ale pokazuje też wprost, że dostęp do Dockera oznacza dostęp do wnętrza każdego kontenera — "
+            "kolejny argument za ścisłą kontrolą tego, kto należy do grupy <i>docker</i>. Do trwałego "
+            "współdzielenia danych właściwszym narzędziem pozostają woluminy (sekcja&nbsp;12), a nie "
+            "jednorazowe kopiowanie.")]
+
     # ===================================================== 10. Kali GUI (rozdz. 8)
     f += H1("10", "Kontener Kali z pulpitem graficznym (rozdział 8 książki)")
     f += [P("Uruchomiono kontener Kali z pełnym środowiskiem graficznym XFCE i serwerem VNC "
@@ -476,6 +652,12 @@ def tresc():
             "(osłabiłoby to izolację kontenera) — komponenty pulpitu uruchomiono bezpośrednio, co pozwoliło "
             "poprawnie wyrenderować pulpit. Szczegóły w zestawieniu odstępstw (sekcja&nbsp;20).")]
 
+    f += [P("<b>Co to daje i jaki ma koszt.</b> Uruchomienie pełnego pulpitu w kontenerze bywa potrzebne "
+            "narzędziom wymagającym interfejsu graficznego, ale ma swoją cenę: powiększa obraz i rozszerza "
+            "powierzchnię ataku o składniki środowiska graficznego oraz serwer VNC. W zastosowaniach, które tego "
+            "nie wymagają, pozostaje się przy obrazach wyłącznie konsolowych — zgodnie z zasadą, że mniej "
+            "zainstalowanych komponentów to mniej potencjalnych luk.")]
+
     # ===================================================== 11. Dockerfile (rozdz. 9)
     f += H1("11", "Własny obraz z pliku Dockerfile (rozdział 9 książki)")
     f += [P("Zbudowano własny obraz <i>kali-my-image</i> na podstawie pliku <i>Dockerfile</i> "
@@ -502,6 +684,29 @@ def tresc():
              "$ docker ps -a --filter name=kali-tymczasowy   # pusto => kontener auto-usunięty\n"
              "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES",
              "Budowa własnego obrazu, weryfikacja serwera Apache i kontener jednorazowy (<i>--rm</i>).")
+    f += [P("Szczegółowy przebieg samej budowy — kolejne instrukcje <i>Dockerfile</i> wykonywane przez "
+            "<i>buildkit</i> — pokazuje listing&nbsp;11.2. Pojedyncza instrukcja <i>RUN</i> z instalacją narzędzi "
+            "dołożyła 459 pakietów (ok.&nbsp;869&nbsp;MB archiwów, 3321&nbsp;MB na dysku), po czym warstwy "
+            "wyeksportowano i zapisano jako nowy obraz.")]
+    f += lst(11,
+             "#1 [internal] load build definition from Dockerfile\n"
+             "#1 transferring dockerfile: 662B done\n"
+             "#4 [1/3] FROM docker.io/kalilinux/kali-rolling:latest\n"
+             "#5 [2/3] RUN rm -f /etc/apt/sources.list.d/* &&     echo \"deb http://ftp.halifax.rwth-aachen.de/kali "
+             "kali-rolling main contrib non-free non-free-firmware\"     > /etc/apt/sources.list\n"
+             "#5 DONE 0.4s\n"
+             "#6 [3/3] RUN apt-get update && apt-get install -y     net-tools netdiscover nmap dsniff bettercap "
+             "metasploit-framework     apache2 ssh telnet ettercap-text-only sqlmap hydra netcat-traditional\n"
+             "...\n"
+             "#6 13.54 0 upgraded, 459 newly installed, 0 to remove and 4 not upgraded.\n"
+             "#6 13.54 Need to get 869 MB of archives.\n"
+             "#6 13.54 After this operation, 3321 MB of additional disk space will be used.\n"
+             "...\n"
+             "#6 DONE 507.6s\n"
+             "#7 exporting to image\n"
+             "#7 writing image sha256:8aae7dd0f6e84f41aab84e91906f353a1dbad535d455648e5e98fa7f251740b3 done\n"
+             "#7 naming to docker.io/library/kali-my-image done",
+             "Przebieg budowy obrazu kali-my-image (buildkit) — instrukcje Dockerfile krok po kroku.")
     f += fig(11, "Domyślna strona serwera Apache w kontenerze ze zbudowanego obrazu (port 8080)",
              "faza09_apache.png", 288)
     f += [P("Omówiono też najważniejsze instrukcje pliku <i>Dockerfile</i> (tabela&nbsp;11.1).")]
@@ -516,12 +721,40 @@ def tresc():
               ["EXPOSE", "deklaracja portu, na którym nasłuchuje aplikacja"]],
              [1.6, 5.4], wyrownanie=["L", "L"])
 
+    f += sch(11, "Instrukcje pliku Dockerfile jako kolejne warstwy obrazu", SchematObrazKali())
+    f += [P("Każda instrukcja <i>Dockerfile</i> tworzy osobną, niezmienną warstwę (rysunek&nbsp;11.2). Dzięki "
+            "temu Docker może <i>buforować</i> warstwy: jeśli instrukcja i jej kontekst się nie zmieniają, przy "
+            "kolejnej budowie wynik pobierany jest z pamięci podręcznej zamiast wykonywania od nowa — dlatego "
+            "najrzadziej zmieniane instrukcje (obraz bazowy, instalacja pakietów) umieszcza się na początku "
+            "pliku. Warstwy są też współdzielone między obrazami o wspólnej bazie, co oszczędza miejsce na dysku "
+            "i czas pobierania.")]
+    f += [P("Budowa własnego obrazu jest także decyzją o jego higienie i powierzchni ataku. Każdy doinstalowany "
+            "pakiet dokłada kodu, który może zawierać luki, dlatego w obrazie umieszcza się wyłącznie składniki "
+            "rzeczywiście potrzebne. Zbudowany tu obraz narzędziowy jest celowo rozbudowany — pojedyncza "
+            "instrukcja instalacji dołożyła 459 pakietów i powiększyła obraz bazowy ze 124&nbsp;MB do 3,5&nbsp;GB "
+            "— co jest uzasadnione dla kontenera Kali z kompletem narzędzi do nauki, lecz stanowi przeciwieństwo "
+            "zasady obowiązującej przy obrazach usług produkcyjnych, gdzie dąży się do minimalnego zestawu "
+            "pakietów i możliwie szczupłego obrazu bazowego. Obraz dziedziczy przy tym zaufanie dwóch źródeł — "
+            "obrazu bazowego oraz repozytoriów, z których pobierane są pakiety — więc oba powinny pochodzić ze "
+            "znanych i sprawdzonych luster. Istotna jest również świeżość budowy: ponowne zbudowanie obrazu "
+            "pobiera aktualne wersje pakietów wraz z nałożonymi poprawkami, dlatego regularne odtwarzanie obrazu "
+            "jest w praktyce sposobem utrzymania go w aktualnym stanie. Jest to bezpośredni wniosek z analizy "
+            "celu Metasploitable2 (sekcja&nbsp;15) — to właśnie przestarzałe, nieaktualizowane oprogramowanie "
+            "odpowiadało za większość wykrytych podatności.")]
     # ===================================================== 12. Woluminy (rozdz. 10)
     f += H1("12", "Woluminy — trwałe dane kontenerów (rozdział 10 książki)")
     f += [P("Utworzono wolumin nazwany i podłączono go do dwóch kontenerów jednocześnie: tekst zapisany w "
             "jednym kontenerze był natychmiast widoczny w drugim, a fizycznie plik znajdował się na hoście w "
             "katalogu woluminu. Zademonstrowano także <i>bind mount</i> — podpięcie katalogu hosta do wnętrza "
             "kontenera (listing&nbsp;12.1).")]
+    f += sch(12, "Wolumin nazwany a montowanie katalogu hosta (bind mount)", SchematWolumin())
+    f += [P("Obie metody trwałego przechowywania danych porównuje rysunek&nbsp;12.1. <b>Wolumin nazwany</b> jest "
+            "w pełni zarządzany przez Dockera (katalog w <i>/var/lib/docker/volumes</i>) i nadaje się do "
+            "współdzielenia danych między kontenerami oraz do danych, które mają przetrwać usunięcie kontenera. "
+            "<b>Montowanie katalogu hosta</b> (<i>bind&nbsp;mount</i>) podpina konkretny katalog gospodarza — jest "
+            "wygodne do wymiany plików z hostem (np. odbioru raportu ze skanu), ale wiąże kontener z układem "
+            "katalogów danej maszyny. W obu przypadkach dane istnieją niezależnie od cyklu życia kontenera "
+            "(rysunek&nbsp;6.1).")]
     f += lst(12,
              "$ docker volume create shared\n"
              "shared\n"
@@ -554,6 +787,11 @@ def tresc():
              "Nmap scan report for localhost (127.0.0.1)",
              "Trwałość danych na hoście mimo jednorazowego kontenera (<i>--rm</i>).")
 
+    f += [P("Woluminy ułatwiają też tworzenie kopii zapasowych: dane z woluminu nazwanego można skopiować na "
+            "hosta pomocniczym kontenerem, który montuje jednocześnie wolumin i katalog gospodarza. To typowy "
+            "sposób przenoszenia danych między środowiskami i zabezpieczania ich przed utratą — niezależny od "
+            "losu samego kontenera usługi, który w każdej chwili można odtworzyć z obrazu.")]
+
     # ===================================================== 13. WordPress (rozdz. 11)
     f += H1("13", "Aplikacja wielokontenerowa — WordPress (rozdział 11 książki)")
     f += [P("Za pomocą <i>docker&nbsp;compose</i> uruchomiono dwukontenerową aplikację WordPress: bazę "
@@ -575,6 +813,30 @@ def tresc():
              "172.19.0.2   database",
              "Uruchomienie stosu przez Compose i rozwiązywanie nazwy bazy w jego sieci.")
 
+    f += [P("<b>Co daje Compose.</b> Opisanie całej aplikacji w jednym pliku <i>compose.yaml</i> sprawia, że "
+            "środowisko staje się <b>deklaratywne i powtarzalne</b>: jedno polecenie <i>up</i> tworzy sieć, "
+            "woluminy i kontenery we właściwej kolejności (dzięki <i>depends_on</i>), a jedno <i>down</i> usuwa "
+            "całość bez śladu. Baza danych nie jest wystawiana na port hosta — komunikuje się z serwerem CMS "
+            "wyłącznie w wewnętrznej sieci stosu, co ogranicza jej powierzchnię ataku. Ten sam mechanizm posłużył "
+            "później do wdrożenia wielokontenerowego skanera Greenbone (sekcja&nbsp;14).")]
+    f += [P("Każdą usługę webową laboratorium udostępniono na wybranym porcie hosta, dzięki czemu można było "
+            "korzystać z niej w przeglądarce maszyny gospodarza. Mapowania portów (port kontenera&nbsp;→ port "
+            "hosta) zestawia tabela&nbsp;13.1; baza MySQL nie ma przypisanego portu hosta, ponieważ łączy się z "
+            "nią wyłącznie serwer CMS w sieci wewnętrznej Compose.")]
+    f += tbl(13, "Mapowanie portów usług laboratorium (port kontenera → port hosta)",
+             [["Usługa", "Port w kontenerze", "Port hosta"],
+              ["DVWA", "80", "80"],
+              ["WordPress (CMS)", "80", "8080"],
+              ["MySQL (baza WordPressa)", "3306", "— (tylko sieć wewnętrzna)"],
+              ["OWASP Juice Shop", "3000", "3000"],
+              ["kali-my-image / Apache", "80", "8080"],
+              ["Greenbone GSA", "interfejs webowy", "HTTPS (nginx) — zob. sekcja 20"]],
+             [2.5, 2.0, 2.3], wyrownanie=["L", "C", "L"], rozmiar=8.4)
+    f += [P("Istotna uwaga dotyczy danych wrażliwych: hasła przekazuje się kontenerom przez zmienne środowiskowe "
+            "lub dedykowany mechanizm <i>secrets</i>, nigdy nie wpisując ich na stałe do obrazu. Obraz bywa "
+            "bowiem współdzielony i może trafić do rejestru (sekcja&nbsp;17), a wbudowane w niego poświadczenia "
+            "stałyby się jawne dla każdego, kto go pobierze.")]
+
     # ===================================================== 14. Greenbone (rozdz. 12)
     f += H1("14", "Skaner podatności Greenbone (rozdział 12 książki)")
     f += [P("Greenbone Vulnerability Management (GVM) to otwarty system skanowania podatności zbudowany wokół "
@@ -586,7 +848,10 @@ def tresc():
             "z dokumentacji Greenbone. Polecenie <i>docker&nbsp;compose&nbsp;pull</i> pobiera cały stos — 19 obrazów: "
             "silnik skanujący, menedżer zadań, interfejs webowy, bazy danych oraz kontenery feedów (podatności, "
             "SCAP, CERT). Najważniejsze z nich wraz z rozmiarami zestawia tabela&nbsp;14.1 — same feedy zajmują "
-            "kilka gigabajtów, co pokazuje skalę baz podatności.")]
+            "kilka gigabajtów, co pokazuje skalę baz podatności; pełny wykaz wszystkich 19 obrazów zawiera "
+            "załącznik&nbsp;D (listing&nbsp;22.4). Przy pierwszym uruchomieniu Compose tworzy też "
+            "dedykowaną sieć oraz 17 nazwanych woluminów — na trwałe bazy (PostgreSQL, feedy NVT/SCAP/CERT) i "
+            "gniazda usług — dzięki czemu pobrane feedy nie giną po restarcie stosu.")]
     f += tbl(14, "Główne obrazy stosu Greenbone Community Edition (docker compose pull)",
              [["Obraz", "Rola w stosie", "Rozmiar"],
               ["openvas-scanner + ospd-openvas", "silnik skanujący", "544 MB + 835 MB"],
@@ -606,7 +871,7 @@ def tresc():
              "$ cd greenbone-community-edition && docker compose up -d\n"
              " Network greenbone-community-edition_default        Created\n"
              " Volume  ...gvmd_data_vol / ...vt_data_vol / ...     Created\n"
-             " Container ...-pg-gvm-1             Healthy\n"
+             " Container ...-pg-gvm-1             Started\n"
              " Container ...-gvmd-1               Started\n"
              " Container ...-ospd-openvas-1       Started\n"
              " Container ...-openvasd-1           Started\n"
@@ -654,6 +919,16 @@ def tresc():
             "Default, konfiguracja <i>Full and fast</i>) — fragmenty obu formularzy pokazuje rysunek&nbsp;14.3.")]
     f += fig2(14, "Definicja celu (New Target, po lewej) i zadania skanowania (New Task, po prawej) w GSA",
               "faza12_target_form.png", "faza12_task_form.png", 218)
+    f += [P("Pełne zestawienie parametrów definiujących cel i zadanie skanowania zawiera tabela&nbsp;14.2.")]
+    f += tbl(14, "Parametry skanu zdefiniowane w interfejsie GSA",
+             [["Parametr", "Wartość", "Znaczenie"],
+              ["Cel (Target)", "metasploitable", "skanowany host w sieci laboratoryjnej"],
+              ["Lista portów", "All IANA assigned TCP", "pełny zakres portów TCP przypisanych przez IANA"],
+              ["Test żywotności", "Consider Hosts as Alive", "host traktowany jako aktywny (bez wstępnego pingu)"],
+              ["Skaner", "OpenVAS Default", "domyślny silnik skanujący"],
+              ["Konfiguracja (Scan Config)", "Full and fast", "domyślny, zrównoważony zestaw testów"],
+              ["Próg widoku", "min_qod = 70%", "pewność wykrycia odcinająca słabsze wyniki w podsumowaniu"]],
+             [1.9, 2.3, 3.0], wyrownanie=["L", "L", "L"], rozmiar=8.1)
     f += [P("Uruchomione zadanie skanowało cel około godziny; jego status śledzono na liście zadań "
             "(rysunek&nbsp;14.4). Wynik — raport z listą podatności — omówiono w sekcji&nbsp;15.")]
     f += fig(14, "Lista zadań GSA — skan celu w trakcie wykonywania", "faza12_task_running.png", 330)
@@ -661,6 +936,17 @@ def tresc():
             "GSA (rysunek&nbsp;14.5), z których zarządza się skanowaniem i śledzi jego stan.")]
     f += fig2(14, "Lista celów (Targets, po lewej) i lista zadań (Tasks, po prawej) w GSA",
               "faza12_target_list.png", "faza12_task_list.png", 222)
+
+    f += [P("Drogę, jaką podczas skanu pokonują dane — od zlecenia zadania w GSA, przez silnik OpenVAS, po "
+            "gotowy raport — przedstawia rysunek&nbsp;14.6.")]
+    f += sch(14, "Przepływ danych skanowania Greenbone — od zadania w GSA przez silnik OpenVAS do raportu",
+             SchematPrzeplywGVM())
+
+    f += [P("<b>Dlaczego skaner złożono z wielu kontenerów.</b> Rozbicie systemu na osobne kontenery — silnik "
+            "skanujący, menedżer zadań, interfejs webowy, bazy danych i feedy — upraszcza aktualizacje (każdy "
+            "element można odświeżyć niezależnie) i pokazuje na realnym, złożonym przykładzie siłę woluminów oraz "
+            "sieci Dockera. Dla jakości wyników rozstrzygająca jest aktualność feedów: skaner wykrywa wyłącznie "
+            "podatności, które zna z baz, dlatego ich synchronizację powtarza się regularnie.")]
 
     # ===================================================== 15. Raport GVM (rozdz. 13)
     f += H1("15", "Raport GVM i analiza podatności (rozdział 13 książki)")
@@ -732,6 +1018,100 @@ def tresc():
              "# 4) PostgreSQL — domyślne hasło (postgres:postgres)\n"
              "    -> PostgreSQL 8.3.1         # dostęp do bazy bez ataku siłowego",
              "Skutek weryfikacji podatności — uzyskany poziom dostępu (bez szczegółów ataku).")
+    f += [P("<b>Analiza surowego raportu (eksport XML).</b> Oprócz podsumowania z pulpitu GSA "
+            "(tabela&nbsp;15.1) przeanalizowano raport wyeksportowany ze skanera w formacie XML. Eksport obejmuje "
+            "klasy High–Log (filtr <i>levels=hmlg</i>, <i>min_qod=0</i>) i zawiera 504 wyniki o ocenie CVSS do "
+            "8,8; klasa Critical (ujęta w podsumowaniu na pulpicie) nie jest w nim eksportowana. Dalsze wysokie "
+            "podatności wykryte przez skaner — z portem, oceną CVSS, pewnością wykrycia (QoD) oraz "
+            "identyfikatorami CVE, jeśli raport je podawał — zestawia tabela&nbsp;15.3.")]
+    f += tbl(15, "Dalsze wysokie podatności z raportu GVM (eksport XML, klasa High)",
+             [["Podatność (test NVT)", "Port", "CVSS", "QoD", "CVE"],
+              ["PHP &lt; 8.1.30 / 8.2.24 / 8.3.12 — wiele podatności", "80/tcp", "8,8", "30", "CVE-2024-4577 i in."],
+              ["PHP &lt; 7.4.30 / 8.0.20 / 8.1.7 — aktualizacja bezp.", "80/tcp", "8,8", "30", "CVE-2022-31625 i in."],
+              ["PHP &lt; 5.6.36 / 7.0.30 / 7.1.17 / 7.2.5 — wiele podat.", "80/tcp", "8,8", "30", "CVE-2018-10546 i in."],
+              ["ProFTPD &lt; 1.3.7 — wiele podatności", "general/tcp", "8,8", "30", "CVE-2020-9272, 9273"],
+              ["Samba — zdalne wykonanie kodu (vfs_fruit)", "445/tcp", "8,8", "30", "CVE-2021-44142"],
+              ["Samba — przepełnienie bufora (Kerberos)", "445/tcp", "8,8", "30", "CVE-2022-42898"],
+              ["phpMyAdmin &lt; 4.9.4 / 5.0.1 — SQL injection", "80/tcp", "8,8", "30", "—"],
+              ["PostgreSQL — wiele podatności (Mar 2015)", "5432/tcp", "8,8", "30", "—"],
+              ["OpenSSH — wiele podatności", "22/tcp", "8,5", "30", "—"],
+              ["PostgreSQL — wstrzyknięcie kodu i DoS", "5432/tcp", "8,3", "30", "—"]],
+             [3.0, 1.0, 0.7, 0.6, 2.0], wyrownanie=["L", "L", "C", "C", "L"], rozmiar=7.6)
+    f += [P("Wszystkie wpisy o najwyższej ocenie (8,3–8,8) mają niską pewność wykrycia (<i>QoD&nbsp;30</i>): "
+            "skaner rozpoznał je po numerze wersji oprogramowania, bez aktywnego potwierdzenia. Osobną, w praktyce "
+            "ważniejszą grupę stanowią podatności <b>potwierdzone aktywnie</b> (QoD&nbsp;70–95) — skaner nie tylko "
+            "odczytał wersję, lecz faktycznie zaobserwował słabość. Choć ich ocena CVSS bywa nieco niższa, to "
+            "właśnie je usuwa się w pierwszej kolejności (tabela&nbsp;15.4).")]
+    f += tbl(15, "Podatności potwierdzone aktywnie przez skaner (QoD ≥ 70)",
+             [["Podatność (test NVT)", "Port", "CVSS", "QoD", "Zalecana obrona"],
+              ["UnrealIRCd — wykrycie backdoora (active check)", "6697/tcp", "7,5", "70",
+               "usunąć podmieniony pakiet; instalować z zaufanych źródeł"],
+              ["FTP — logowanie domyślnymi poświadczeniami", "21/tcp", "7,5", "95",
+               "usunąć/zmienić konta domyślne; wymusić silne hasła"],
+              ["rsh — nieszyfrowane logowanie (cleartext)", "514/tcp", "7,5", "80",
+               "wyłączyć usługi r-*; zastąpić je SSH"],
+              ["SSL/TLS — OpenSSL CCS (atak MitM)", "5432/tcp", "7,4", "70",
+               "zaktualizować OpenSSL; wymusić aktualne wersje TLS"]],
+             [2.3, 1.0, 0.7, 0.6, 2.9], wyrownanie=["L", "L", "C", "C", "L"], rozmiar=7.7)
+    f += [P("<b>Od inwentaryzacji do podatności.</b> Zestawienie raportu GVM z wcześniejszym skanem <i>nmap</i> "
+            "(tabela&nbsp;8.1) daje spójny obraz: dokładnie te usługi, które <i>nmap</i> rozpoznał jako "
+            "przestarzałe — Samba, PHP/Apache, PostgreSQL, ProFTPD, UnrealIRCd — skaner podatności oznaczył "
+            "następnie jako źródła większości wysokich i krytycznych ocen. Potwierdza to, że rozpoznanie wersji "
+            "usług jest pierwszym krokiem, a skaner podatności dopasowuje je jedynie do baz znanych błędów. "
+            "Wniosek obronny jest prosty: liczbę podatności najskuteczniej redukuje aktualizacja lub wyłączenie "
+            "przestarzałych usług, a nie usuwanie pojedynczych luk.")]
+    f += [P("<b>Powiązanie inwentaryzacji ze skanem — do poziomu pojedynczego wpisu.</b> Zestawienie z "
+            "<i>nmap</i> można doprowadzić dalej niż do rodzin usług: pojedynczy otwarty port rozwija się u "
+            "skanera w kilka wyników o różnej pewności. Portowi 445/tcp z inwentaryzacji (Samba smbd 3.X–4.X) "
+            "odpowiada zarówno podatność potwierdzona aktywnie — wstrzyknięcie polecenia w parametr logowania "
+            "(<i>CVE-2007-2447</i>), w laboratorium skutkujące dostępem na prawach roota — jak i dwa wpisy "
+            "rozpoznane po wersji (<i>CVE-2021-44142</i>, <i>CVE-2022-42898</i>; CVSS&nbsp;8,8, QoD&nbsp;30). "
+            "Podobnie porty 21/tcp (vsftpd 2.3.4) i 2121/tcp (ProFTPD 1.3.1) łączą potwierdzone logowanie "
+            "domyślnymi poświadczeniami (7,5, QoD&nbsp;95) z wpisem wersyjnym ProFTPD&nbsp;&lt;&nbsp;1.3.7 "
+            "(8,8, QoD&nbsp;30); port 5432/tcp (PostgreSQL 8.3) — potwierdzony atak MitM na OpenSSL (7,4, "
+            "QoD&nbsp;70) z grupą wyników wersyjnych; a port 80/tcp (Apache 2.2.8) — liczne podatności PHP oraz "
+            "wstrzyknięcie SQL w phpMyAdmin. Wniosek porządkujący pracę: tam, gdzie otwarty port z inwentaryzacji "
+            "spotyka się z aktywnym potwierdzeniem skanera, dowód jest kompletny i naprawa nie wymaga dalszego "
+            "sprawdzania; wpisy wersyjne z tego samego portu dołącza się do tej samej pozycji napraw, lecz "
+            "dopiero po weryfikacji.")]
+    f += [P("<b>Dwie miary pewności.</b> Skaner odróżnia podatności rozpoznane po numerze wersji (niska pewność, "
+            "<i>QoD</i> ok.&nbsp;30) od potwierdzonych aktywnie (wysoka pewność, <i>QoD</i>&nbsp;70–95). "
+            "Pierwsze bywają fałszywie dodatnie, gdy poprawkę nałożono bez zmiany numeru wersji; drugie skaner "
+            "faktycznie zaobserwował. Różni się też zasięg obu źródeł: podsumowanie z pulpitu (tabela&nbsp;15.1) "
+            "obejmuje wszystkie klasy wraz z krytycznymi, natomiast analizowany eksport XML zawężono filtrem do "
+            "klas High–Log, dlatego w tabelach&nbsp;15.3 i&nbsp;15.4 klasa Critical nie występuje. Obie miary są "
+            "komplementarne — ustalając kolejność napraw, łączy się ocenę CVSS z pewnością wykrycia i "
+            "dostępnością usługi z sieci.")]
+    f += [P("<b>Priorytetyzacja napraw jako iloczyn czynników.</b> Lista wyników skanera nie jest jeszcze listą "
+            "zadań w kolejności pilności — porządkuje ją dopiero łączna ocena czterech czynników: ekspozycji "
+            "usługi (czy jest osiągalna z segmentu i czy wymaga uwierzytelnienia), oceny CVSS (dotkliwości), "
+            "pewności wykrycia QoD oraz łatwości naprawy (kosztu usunięcia). Samo sortowanie po CVSS myli, "
+            "ponieważ wpisy o najwyższej w eksporcie ocenie 8,8 mają pewność QoD&nbsp;30 — rozpoznano je po "
+            "numerze wersji i bywają fałszywie dodatnie, gdy poprawkę nałożono bez zmiany numeru wersji. Iloczyn "
+            "czynników potrafi wywindować pozycje o umiarkowanej ocenie ponad te nominalnie groźniejsze: "
+            "potwierdzone aktywnie i tanie w usunięciu domyślne poświadczenia FTP (21/tcp, CVSS&nbsp;7,5, "
+            "QoD&nbsp;95), nieszyfrowane logowanie rsh (514/tcp, 7,5, QoD&nbsp;80) oraz backdoor UnrealIRCd "
+            "(6697/tcp, 7,5, QoD&nbsp;70) usuwa się przez wyłączenie zbędnej usługi lub zmianę domyślnego konta, "
+            "co daje największą redukcję ryzyka na jednostkę wysiłku. Wpisy o ocenie 8,8 pozostają wysoko na "
+            "liście, lecz poprzedza je potwierdzenie realnej wersji — działanie na podstawie samego numeru grozi "
+            "naprawą luki, której faktycznie nie ma.")]
+    f += [P("Filtr <i>min_qod=70</i> odrzuca wyniki o niskiej pewności wykrycia — głównie rozpoznania po samym "
+            "numerze wersji oprogramowania. Odcina 346 z 601 wyników (w tym 83 z 97 oznaczeń krytycznych), "
+            "pozostawiając 255 wiarygodnych; to na nich skupia się naprawa. Pełny wpływ progu na rozkład klas "
+            "ryzyka ujmuje tabela&nbsp;15.5.")]
+    f += tbl(15, "Wpływ progu pewności wykrycia (QoD) na rozkład klas ryzyka",
+             [["Klasa ryzyka (CVSS)", "Wszystkie (min_qod=0)", "Pewne (min_qod ≥ 70)", "Odcięte filtrem"],
+              ["Critical (9,0–10,0)", "97", "14", "83"],
+              ["High (7,0–8,9)", "115", "14", "101"],
+              ["Medium (4,0–6,9)", "211", "66", "145"],
+              ["Low (0,1–3,9)", "26", "9", "17"],
+              ["Log (informacyjne)", "152", "152", "0"],
+              ["Razem", "601", "255", "346"]],
+             [2.3, 1.8, 1.8, 1.3], wyrownanie=["L", "C", "C", "C"], rozmiar=8.4)
+    f += [P("Obrona działa warstwami — od segmentacji sieci, przez utwardzanie i aktualizację poszczególnych "
+            "usług, po zasadę najmniejszych uprawnień; rysunek&nbsp;15.3 odwzorowuje powierzchnię ataku celu na "
+            "odpowiadające jej warstwy zabezpieczeń.")]
+    f += sch(15, "Od powierzchni ataku do obrony w głąb — warstwy zabezpieczeń celu", SchematObronaWGlab())
     f += [P("<b>Wspólny wniosek obronny.</b> Większość tych podatności wynika z przestarzałego, "
             "nieaktualizowanego oprogramowania i słabej konfiguracji. Podstawą obrony są więc: regularne "
             "aktualizacje, wyłączanie zbędnych usług, silne uwierzytelnianie oraz segmentacja sieci ograniczająca "
@@ -771,6 +1151,18 @@ def tresc():
     f += [P("Obie podatności to podręcznikowe przykłady z listy OWASP Top&nbsp;10; w obu przypadkach obrona sprowadza się do "
             "poprawnego traktowania danych pochodzących od użytkownika — nie wolno im ufać ani na wejściu "
             "(zapytania), ani na wyjściu (renderowanie).")]
+    f += [P("Obie zademonstrowane podatności pokazują, że aplikacja webowa stanowi inną powierzchnię ataku niż "
+            "system operacyjny i usługi, którymi zajmowały się wcześniejsze sekcje. Różnią się one miejscem "
+            "wykonania: wstrzyknięcie SQL działa po stronie serwera — nadużywa zaufania aplikacji do danych "
+            "wejściowych i godzi w jej zaplecze oraz bazę danych, podczas gdy Cross-Site Scripting wykonuje się "
+            "po stronie klienta, w przeglądarce ofiary, i uderza w jej sesję oraz dane. Luki serwerowe usuwa się "
+            "zatem po stronie aplikacji i bazy, a klienckie — po stronie przeglądarki, czyli w innym miejscu i "
+            "innymi środkami. Istotne jest przy tym, że utwardzenie warstwy infrastruktury nie chroni przed "
+            "błędami warstwy aplikacyjnej. Nawet host z w pełni zaktualizowanymi usługami i poprawnie "
+            "odseparowaną siecią pozostaje podatny, jeśli uruchomiona na nim aplikacja nieprawidłowo przetwarza "
+            "dane użytkownika — przyjmuje je bowiem w sposób zamierzony, na opublikowanym porcie. Dlatego "
+            "bezpieczeństwo aplikacji webowych traktuje się jako obszar odrębny, uzupełniający utwardzanie "
+            "systemu i sieci, a nie je zastępujący.")]
 
     # ===================================================== 17. Dodatek A — DockerHub
     f += H1("17", "Dodatek A — publikacja własnego obrazu w DockerHub")
@@ -782,14 +1174,25 @@ def tresc():
     f += lst(17,
              "$ docker tag nmap cebularz2005/nmap\n"
              "$ docker image push cebularz2005/nmap:latest\n"
-             "5d24496f3829: Pushed            # tylko warstwa z nmap faktycznie wysłana\n"
-             "latest: digest: sha256:d5f6918fad2b...aecc5 size: 947\n"
+             "The push refers to repository [docker.io/cebularz2005/nmap]\n"
+             "5a13ab4fd379: Mounted from library/debian      # warstwy bazowe już w rejestrze\n"
+             "5f70bf18a086: Mounted from library/wordpress\n"
+             "5d24496f3829: Pushed                           # tylko warstwa z nmap faktycznie wysłana\n"
+             "latest: digest: sha256:d5f6918fad2b610c6b3794a92bd9d82a7d6ef128f515d3b481b13b11244aecc5 size: 947\n"
              "$ docker rmi nmap:latest cebularz2005/nmap:latest    # usunięcie lokalne\n"
              "$ docker pull cebularz2005/nmap:latest\n"
-             "Digest: sha256:d5f6918fad2b...aecc5    # ten sam skrót co przy push\n"
+             "133e21d3e00f: Already exists\n"
+             "c06fbecc996e: Already exists\n"
+             "4f4fb700ef54: Already exists\n"
+             "Digest: sha256:d5f6918fad2b610c6b3794a92bd9d82a7d6ef128f515d3b481b13b11244aecc5   # ten sam skrót\n"
              "$ docker run --rm cebularz2005/nmap nmap --version\n"
              "Nmap version 7.95 ( https://nmap.org )",
              "Oznaczenie, wysłanie, ponowne pobranie i uruchomienie obrazu z DockerHub.")
+    f += [P("Warstw bazowych (z obrazów <i>debian</i> i <i>wordpress</i>) nie wysłano ponownie — rejestr "
+            "współdzieli je między repozytoriami (<i>Mounted&nbsp;from</i>), więc faktycznie przesłano tylko "
+            "warstwę z narzędziem <i>nmap</i>. Przy pobraniu te same warstwy były już obecne lokalnie "
+            "(<i>Already&nbsp;exists</i>), a identyczny skrót (<i>digest</i>) po obu operacjach potwierdza, że "
+            "obraz nie uległ zmianie.")]
     f += [P("Istnienie i publiczny charakter repozytorium potwierdza także strona serwisu DockerHub "
             "(rysunek&nbsp;17.1): widoczny jest obraz typu <i>Image</i>, pojedynczy znacznik <i>latest</i> "
             "dla architektury <i>linux/amd64</i>, rozmiar skompresowany ok.&nbsp;73&nbsp;MB oraz ten sam "
@@ -863,6 +1266,18 @@ def tresc():
               ["Test łączności (sekcja 7)", "fping po adresie i po nazwie", "nmap i getent (sekcje 8 i 13)",
                "nieudana doinstalacja fping w obrazie Kali"]],
              [1.5, 2.1, 2.6, 3.2], rozmiar=7.9)
+    f += [P("Część odstępstw warto odczytać przez pryzmat bezpieczeństwa, ponieważ nie są one neutralne. "
+            "Włączenie w nowszej wersji Greenbone dostępu do interfejsu przez HTTPS jest zmianą korzystną — "
+            "wyniki skanów oraz poświadczenia administratora to dane wrażliwe, których przesyłanie kanałem "
+            "szyfrowanym chroni przed podsłuchaniem. Podobnie świadome pozostawienie włączonego profilu seccomp "
+            "mimo zgłaszanego przy starcie pulpitu błędu (sekcja&nbsp;10) było wyborem na rzecz izolacji kosztem "
+            "wygody — wyłączenie tego zabezpieczenia poszerzyłoby zakres wywołań systemowych dostępnych z wnętrza "
+            "kontenera. Odrębnego komentarza wymaga wersja systemu bazowego: ćwiczenie wykonano na "
+            "Ubuntu&nbsp;20.04 LTS zamiast nowszego wydania przyjętego w książce. Z punktu widzenia "
+            "bezpieczeństwa rozstrzygające jest to, czy system bazowy pozostaje w okresie wsparcia i nadal "
+            "otrzymuje poprawki — dlatego przy takim wyborze sprawdza się harmonogram wsparcia danego wydania i "
+            "planuje migrację, zanim wsparcie wygaśnie. Odstępstwa nie osłabiły więc założeń ćwiczenia; niektóre "
+            "z nich oznaczają wręcz mocniejsze ustawienia domyślne niż w wersji książkowej.")]
 
     # ===================================================== 21. Wnioski
     f += H1("21", "Wnioski")
@@ -891,6 +1306,34 @@ def tresc():
             "gospodarza i sieci zewnętrznych. Dzięki temu Docker jest naturalnym narzędziem "
             "zarówno dydaktyki, jak i codziennej pracy w obszarze bezpieczeństwa. Zdobyte umiejętności stanowią "
             "podstawę do dalszego samodzielnego doskonalenia, np.&nbsp;w formule wyzwań CTF.")]
+
+    f += [P("Z przeprowadzonych ćwiczeń wyłania się spójny zestaw zasad obrony, powtarzających się w kolejnych "
+            "rozdziałach: <b>aktualizować i wyłączać przestarzałe usługi</b> (to one odpowiadały za większość "
+            "wykrytych podatności), <b>segmentować sieć</b> i udostępniać tylko niezbędne porty, stosować "
+            "<b>zasadę najmniejszych uprawnień</b> (dostęp do Dockera jest równoważny dostępowi administratora), "
+            "<b>ufać wyłącznie zweryfikowanym obrazom</b> z przypiętym znacznikiem oraz <b>nie ufać danym od "
+            "użytkownika</b> — ani na wejściu, ani na wyjściu aplikacji. Reguły te są proste, lecz to właśnie "
+            "ich konsekwentne stosowanie najskuteczniej ogranicza powierzchnię ataku.")]
+
+    f += [P("Skan ma ważność chwilową nie dlatego, że zmienia się cel, lecz dlatego, że zmienia się wiedza o "
+            "nim. Bazę testów podatności zsynchronizowano jednorazowo do 196&nbsp;390 pozycji, ale katalog "
+            "znanych błędów rośnie nieprzerwanie: w raporcie widnieją identyfikatory z ostatnich lat "
+            "(np.&nbsp;<i>CVE-2024-4577</i>) przypisane do wieloletniego, niezmienionego oprogramowania celu. "
+            "Oznacza to, że ta sama maszyna, przeskanowana ponownie po pewnym czasie bez żadnej zmiany "
+            "konfiguracji, ujawni nowe podatności — opisane dopiero po dacie pierwszego skanu. Stąd skanowanie "
+            "prowadzi się cyklicznie i z aktualną bazą testów, a kolejne raporty porównuje się ze sobą: po to, "
+            "by potwierdzić, że wcześniejsze poprawki faktycznie zadziałały, i by wychwycić słabości nowo "
+            "ujawnione w niezmienionym oprogramowaniu.")]
+    f += [P("Większość wykrytych słabości sprowadzała się do przestarzałego oprogramowania, a dwie z nich — "
+            "backdoory w UnrealIRCd oraz w podatnej wersji vsftpd — wskazały osobne ryzyko: złośliwy kod "
+            "wprowadzony do pakietu rozpowszechnianego z zewnętrznego źródła. W świecie kontenerów dokładnie to "
+            "ryzyko powiela obraz pobrany z niezaufanego rejestru — i powiela je na skalę każdego uruchomienia. "
+            "Dlatego obrazy pobiera się wyłącznie z zaufanych rejestrów, przypina do niezmiennego skrótu zamiast "
+            "ruchomego znacznika (sekcja&nbsp;5) i utrzymuje możliwie minimalne, aby ograniczyć powierzchnię "
+            "ataku. Skanowanie podatności warto przy tym przesunąć na sam obraz — sprawdzać go w rejestrze, "
+            "zanim trafi do użycia — a nie dopiero działający host. Ponieważ nieaktualny obraz bazowy "
+            "nieuchronnie niesie nieaktualne oprogramowanie, obrazy odbudowuje się i łata cyklicznie; jest to "
+            "rejestrowy odpowiednik regularnego aktualizowania systemu.")]
 
     # ===================================================== Załączniki
     f += H1("22", "Załączniki")
@@ -969,6 +1412,33 @@ def tresc():
              "    driver: bridge",
              "Plik compose.yaml aplikacji WordPress (sekcja 13).",
              przed=H2("22.3", "Załącznik C — compose.yaml aplikacji WordPress"))
+    _gb_img = [("community/vulnerability-tests", "latest", "2.55GB"),
+               ("community/openvas-scanner", "stable", "544MB"),
+               ("community/gvmd", "stable", "744MB"),
+               ("community/gsa", "stable-slim", "14.2MB"),
+               ("community/scap-data", "latest", "1.81GB"),
+               ("community/notus-data", "latest", "51MB"),
+               ("community/data-objects", "latest", "37.2MB"),
+               ("community/report-formats", "latest", "6.53MB"),
+               ("community/cert-bund-data", "latest", "138MB"),
+               ("community/dfn-cert-data", "latest", "65.4MB"),
+               ("community/gsad", "stable", "122MB"),
+               ("community/nginx", "latest", "163MB"),
+               ("community/gvm-config", "latest", "86.7MB"),
+               ("community/gpg-data", "latest", "4.42MB"),
+               ("community/pg-gvm-migrator", "stable", "685MB"),
+               ("community/pg-gvm", "stable", "510MB"),
+               ("community/gvm-tools", "latest", "174MB"),
+               ("community/ospd-openvas", "stable", "835MB"),
+               ("community/redis-server", "latest", "139MB")]
+    f += lst(22,
+             "$ docker images | grep greenbone.net | sort -k1\n"
+             + f"{'REPOSITORY':<32}{'TAG':<14}SIZE\n"
+             + "".join(f"{r:<32}{t:<14}{s}\n" for r, t, s in _gb_img)
+             + "$ docker images | grep -c greenbone.net\n"
+             + "19",
+             "Pełny wykaz 19 obrazów stosu Greenbone pobranych poleceniem docker compose pull (sekcja 14).",
+             przed=H2("22.4", "Załącznik D — obrazy stosu Greenbone Community Edition"))
     f += [P(f'<b>Wszystkie materiały z ćwiczenia</b> są dostępne w publicznym repozytorium GitHub:<br/>'
             f'<a href="{REPO}">{REPO}</a>', u.S_RAMKA)]
     return f
