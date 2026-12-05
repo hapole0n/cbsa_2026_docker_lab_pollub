@@ -1,0 +1,59 @@
+########## FAZA 3 — Obrazy (rozdz. 3) ##########  2026-12-04 18:13
+
+$ docker pull ubuntu
+Digest: sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+Status: Downloaded newer image for ubuntu:latest
+docker.io/library/ubuntu:latest
+
+$ docker pull ubuntu:17.10   # stary, archiwalny tag
+448bb314afa5: Pull complete
+Digest: sha256:3b811ac794645dfaa47408f4333ac6e433858ff16908965c68f63d5d315acf94
+Status: Downloaded newer image for ubuntu:17.10
+docker.io/library/ubuntu:17.10
+[rc_1710=0]
+
+$ docker pull kalilinux/kali-rolling   # obraz użytkownika (nie oficjalny)
+Digest: sha256:84f3e2652478d27ec240743a5935be6948c409e099207f407517f7891ab56321
+Status: Downloaded newer image for kalilinux/kali-rolling:latest
+docker.io/kalilinux/kali-rolling:latest
+
+$ docker pull ubuntu:19.04   # kolejny archiwalny tag (do usuwania po ID)
+5ff1eaecba77: Pull complete
+Digest: sha256:2adeae829bf27a3399a0e7db8ae38d5adb89bcaf1bbef378240bc0e6724e8344
+Status: Downloaded newer image for ubuntu:19.04
+docker.io/library/ubuntu:19.04
+
+$ docker images
+REPOSITORY               TAG       IMAGE ID       CREATED        SIZE
+kalilinux/kali-rolling   latest    208ba76a7893   5 days ago     124MB
+hello-world              latest    e2ac70e7319a   8 months ago   10.1kB
+ubuntu                   19.04     c88ac1f841b7   6 years ago    70MB
+ubuntu                   17.10     e211a66937c6   8 years ago    100MB
+ubuntu                   latest    5460c829cde1   56 years ago   102MB
+
+$ docker rmi ubuntu:17.10   # usuwanie po NAZWIE:TAG
+Deleted: sha256:4f7e114f884bc8bbd2101e433e5fea3e6a29773801eb72015f4f44e769db458c
+Deleted: sha256:cc08fb0d283cab25b3ecb532b6e9f20330d2409db519f99daae552ce8ab56940
+Deleted: sha256:f1b91f8d903cf1125f78407b85f7513a427bfc69d851fff778461e53cc58acce
+
+$ ID=$(docker images ubuntu:19.04 --format '{{.ID}}'); echo $ID; docker rmi $ID   # usuwanie po IMAGE ID
+ID=c88ac1f841b7
+Deleted: sha256:f7968871e4c6f0b9babd441ec117f6d7e43dd6a0ef75459170e84ca66707fe7b
+Deleted: sha256:18a328936bc497aecff04c40fa53db558d31faac2f4edce2068d5e219758fbaa
+Deleted: sha256:873cbe4bd21ee6f6ea264cfc50c0b35b0c3a00e2be3f82b30884c3b9da5db2db
+
+$ docker search ubuntu   # (fragment)
+NAME                    DESCRIPTION                                     STARS     OFFICIAL
+ubuntu                  Ubuntu is a Debian-based Linux operating sys…   17884     [OK]
+ubuntu/squid            Squid is a caching proxy for the Web. Long-t…   133       
+ubuntu/nginx            Nginx, a high-performance reverse proxy & we…   143       
+ubuntu/bind9            BIND 9 is a very flexible, full-featured DNS…   121       
+ubuntu/kafka            Apache Kafka, a distributed event streaming …   62        
+ubuntu/zookeeper        ZooKeeper maintains configuration informatio…   15        
+ubuntu/apache2          Apache, a secure & extensible open-source HT…   106       
+
+=== KONIEC FAZY 3: aktualna lista obrazów ===
+REPOSITORY               TAG       IMAGE ID       CREATED        SIZE
+kalilinux/kali-rolling   latest    208ba76a7893   5 days ago     124MB
+hello-world              latest    e2ac70e7319a   8 months ago   10.1kB
+ubuntu                   latest    5460c829cde1   56 years ago   102MB

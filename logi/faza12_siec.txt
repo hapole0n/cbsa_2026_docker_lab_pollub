@@ -1,0 +1,22 @@
+# Faza 12 — izolowana sieć laboratoryjna i cel skanowania
+
+$ docker network create laboratorium
+6f4f17145261...
+
+$ docker start metasploitable
+metasploitable   (Up)
+
+# podłączenie celu i skanera (ospd-openvas) do wspólnej sieci laboratorium
+$ docker network connect laboratorium metasploitable
+$ docker network connect laboratorium greenbone-community-edition-ospd-openvas-1
+
+# weryfikacja: skaner rozwiązuje nazwę celu i widzi otwarte porty
+$ docker exec ...ospd-openvas-1 getent hosts metasploitable
+172.20.0.2      metasploitable
+
+$ docker exec ...ospd-openvas-1  (test TCP do celu)
+port 21 OPEN      # vsftpd
+port 80 OPEN      # Apache
+port 3306 OPEN    # MySQL
+
+# cel adresowany po nazwie 'metasploitable' (jedna sieć) — gotowy do skanu z GSA

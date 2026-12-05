@@ -1,0 +1,15 @@
+########## FAZA 7 — DVWA (rozdz. 7) ##########  2026-12-04 18:32
+$ docker pull vulnerables/web-dvwa
+Digest: sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
+Status: Downloaded newer image for vulnerables/web-dvwa:latest
+docker.io/vulnerables/web-dvwa:latest
+$ docker run -itd --name dvwa --net nauka -p 80:80 vulnerables/web-dvwa
+30a9507211da3b8b2c7b8fa834938d96bf33d950e346f144100dba42cb6cff67
+(czekam na apache...)
+$ docker ps --filter name=dvwa
+CONTAINER ID   IMAGE                  COMMAND      CREATED         STATUS         PORTS                                 NAMES
+30a9507211da   vulnerables/web-dvwa   "/main.sh"   7 seconds ago   Up 6 seconds   0.0.0.0:80->80/tcp, [::]:80->80/tcp   dvwa
+$ curl -sI http://localhost/login.php | head -3
+HTTP/1.1 200 OK
+Date: Fri, 04 Dec 2026 17:33:12 GMT
+Server: Apache/2.4.25 (Debian)

@@ -1,0 +1,16 @@
+########## FAZA 7.3 — modyfikacja php.ini (allow_url_include) ##########
+
+### 7.3.1 — edycja WEWNĄTRZ kontenera (w książce: nano -w --linenumbers)
+$ docker exec dvwa grep -n allow_url_include /etc/php/7.0/apache2/php.ini        # STAN PRZED
+824:allow_url_include = Off
+$ docker exec dvwa service apache2 restart
+.
+$ docker exec dvwa grep -n allow_url_include /etc/php/7.0/apache2/php.ini        # STAN PO
+824:allow_url_include = On
+
+### 7.3.2 — edycja POZA kontenerem (docker cp tam i z powrotem)
+$ docker cp dvwa:/etc/php/7.0/apache2/php.ini ./php.ini
+$ grep -n allow_url_include php.ini        # plik skopiowany na hosta
+824:allow_url_include = On
+$ docker cp php.ini dvwa:/etc/php/7.0/apache2/php.ini   &&   docker exec dvwa service apache2 restart
+.

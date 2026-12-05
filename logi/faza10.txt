@@ -1,0 +1,55 @@
+########## FAZA 10 — woluminy ##########  2026-12-04 19:09
+$ docker volume create shared
+shared
+$ docker volume ls | grep shared
+local     shared
+run kali-wolumin  ok
+run kali-wolumin2 ok
+$ docker exec kali-wolumin  'echo ... >> /root/text'
+$ docker exec kali-wolumin2 cat /root/text   # odczyt z DRUGIEGO kontenera
+To jest tekst zapisany w kontenerze o nazwie kali-wolumin
+
+$ docker volume inspect shared | grep Mountpoint
+        "Mountpoint": "/var/lib/docker/volumes/shared/_data",
+$ sudo ls /var/lib/docker/volumes/shared/_data
+total 40
+drwx------ 2 root root  4096 gru  4 19:09 .
+drwx-----x 3 root root  4096 gru  4 19:09 ..
+-rw-r--r-- 1 root root  5578 lis 29 05:02 .bashrc
+-rw-r--r-- 1 root root   607 lis 29 05:02 .bashrc.original
+-rw-r--r-- 1 root root   132 wrz 10 05:51 .profile
+-rw-r--r-- 1 root root    58 gru  4 19:09 text
+-rw-r--r-- 1 root root 10882 lis 29 05:02 .zshrc
+
+=== bind mount (katalog hosta $HOME/storage) ===
+run kali-wolumin3 ok
+$ docker exec kali-wolumin3 cat /root/plik   # plik z HOSTA widoczny w kontenerze
+tekst z hosta
+
+=== 10.6 obraz nmap + raport na hoście mimo --rm ===
+$ docker build -t nmap docker/nmap/
+#7 writing image sha256:95a8ba2744fdc5d8082af760863fb06dead90c77891cf2d56a3ce758e6dc94c2 done
+#7 naming to docker.io/library/nmap done
+#7 DONE 0.3s
+$ docker run --rm -v $HOME/storage:/root nmap nmap localhost -oN scan-result
+Starting Nmap 7.95 ( https://nmap.org ) at 2026-12-04 18:10 UTC
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.0000020s latency).
+Other addresses for localhost (not scanned): ::1
+All 1000 scanned ports on localhost (127.0.0.1) are in ignored states.
+Not shown: 1000 closed tcp ports (reset)
+
+Nmap done: 1 IP address (1 host up) scanned in 0.08 seconds
+$ cat $HOME/storage/scan-result   # raport na hoście, choć kontener --rm zniknął
+# Nmap 7.95 scan initiated Fri Dec  4 18:10:13 2026 as: nmap -oN scan-result localhost
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.0000020s latency).
+Other addresses for localhost (not scanned): ::1
+All 1000 scanned ports on localhost (127.0.0.1) are in ignored states.
+Not shown: 1000 closed tcp ports (reset)
+
+# Nmap done at Fri Dec  4 18:10:13 2026 -- 1 IP address (1 host up) scanned in 0.08 seconds
+
+=== 10.7 sprzątanie (obraz nmap ZACHOWANY — potrzebny w Dodatku A) ===
+wolumin shared usunięty
+zachowany obraz: nmap:latest 174MB

@@ -1,0 +1,32 @@
+########## FAZA 9 — uruchomienie kali-my-image ##########  2026-12-04 19:06
+$ docker images kali-my-image
+REPOSITORY      TAG       IMAGE ID       CREATED              SIZE
+kali-my-image   latest    8aae7dd0f6e8   About a minute ago   3.5GB
+
+$ docker run -itd --name kali --net nauka -p 8080:80 kali-my-image
+651fe9e6e0a9a11e9f6361b9417598fa6b49ab4b9ee5c686b201a27f70d59dc2
+$ curl -sI http://localhost:8080 | head -3   # apache2 z CMD obrazu
+HTTP/1.1 200 OK
+Date: Fri, 04 Dec 2026 18:06:30 GMT
+Server: Apache/2.4.71 (Debian)
+
+$ docker exec kali ...  # narzędzia wbudowane w obraz
+nmap           OK
+msfconsole     OK
+bettercap      OK
+hydra          OK
+sqlmap         OK
+netdiscover    OK
+ettercap       OK
+apache2        OK
+ssh            OK
+--- wersje (przykładowo) ---
+/usr/bin/nmap: 6: exec: /usr/lib/nmap/nmap: Operation not permitted
+metasploit-framework 6.5.9-0kali1
+
+$ docker run --rm --name kali-tymczasowy --net nauka kali-my-image bash -c '...'   # --rm auto-usuwa
+kontener tymczasowy dziala
+b12f00a9bd36
+$ docker ps -a --filter name=kali-tymczasowy   # pusto => kontener auto-usunięty
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+(brak wiersza powyżej = potwierdzenie działania --rm)

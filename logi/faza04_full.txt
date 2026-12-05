@@ -1,0 +1,66 @@
+########## FAZA 4 — Kontenery (rozdz. 4) ##########  2026-12-04 18:17
+
+$ docker create kalilinux/kali-rolling   # tworzy kontener, nie uruchamia
+e63269dcdd3f3707cc54809521337e0478e314e28fb5c17aefaae202c64894c7
+
+$ docker ps -a   # kontener istnieje, status Created
+CONTAINER ID   IMAGE                    COMMAND    CREATED                  STATUS                     PORTS     NAMES
+e63269dcdd3f   kalilinux/kali-rolling   "bash"     Less than a second ago   Created                              crazy_ganguly
+aa2eb68d97b4   hello-world              "/hello"   7 minutes ago            Exited (0) 7 minutes ago             hopeful_lehmann
+f5c6397addd1   hello-world              "/hello"   7 minutes ago            Exited (0) 7 minutes ago             great_bartik
+
+$ docker create --name system-kali kalilinux/kali-rolling
+e5d4822d8fa0424f377a6bf0ddecbcf922baaa4015bb01d3aac93488b98dd472
+
+$ docker rm e63269dcdd3f3707cc54809521337e0478e314e28fb5c17aefaae202c64894c7   # usuwanie kontenera po ID
+e63269dcdd3f3707cc54809521337e0478e314e28fb5c17aefaae202c64894c7
+
+$ docker container prune -f   # usuwa wszystkie zatrzymane (w książce: potwierdzenie 'y')
+Deleted Containers:
+e5d4822d8fa0424f377a6bf0ddecbcf922baaa4015bb01d3aac93488b98dd472
+aa2eb68d97b4b4ce83fe1348ef687c8be9ed07179918a45a4cce5692c4705f66
+f5c6397addd1d6b236ce03f511cf29baeec77b8ae4eb4d4edfbfb2af435ffc17
+
+Total reclaimed space: 0B
+
+$ docker run --name kontener hello-world   # run = create + start
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+To generate this message, Docker took the following steps:
+ 1. The Docker client contacted the Docker daemon.
+
+$ docker start -i kontener   # ponowne uruchomienie TEGO SAMEGO kontenera
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+
+
+$ docker create kalilinux/kali-rolling echo 'Ucze sie dockera'
+c78bd0c0b5b5594e2ba3b87fc6aa230b43aa18670ac749085219b748818ce3a6
+$ docker start -i <ID>   # polecenie z obrazu wypisuje tekst
+Ucze sie dockera
+
+$ docker create --tty --interactive --name kali-cli kalilinux/kali-rolling
+utworzono kali-cli (-it)
+$ docker start kali-cli
+kali-cli
+$ docker ps   # kali-cli dziala (dzieki -it powloka nie konczy sie)
+CONTAINER ID   IMAGE                    COMMAND   CREATED        STATUS                  PORTS     NAMES
+cc14a8e9e08e   kalilinux/kali-rolling   "bash"    1 second ago   Up Less than a second             kali-cli
+
+$ docker exec kali-cli bash -c '...'   # interaktywnie: docker exec -it kali-cli /bin/bash
+--- wnetrze kontenera Kali ---
+PRETTY_NAME="Kali GNU/Linux Rolling"
+uzytkownik: root
+jadro: 5.15.0-139-generic
+
+$ docker stop kali-cli
+kali-cli
+
+=== docker ps -a (koniec fazy 4) ===
+CONTAINER ID   IMAGE                    COMMAND                  CREATED          STATUS                                PORTS     NAMES
+cc14a8e9e08e   kalilinux/kali-rolling   "bash"                   11 seconds ago   Exited (137) Less than a second ago             kali-cli
+c78bd0c0b5b5   kalilinux/kali-rolling   "echo 'Ucze sie dock…"   12 seconds ago   Exited (0) 11 seconds ago                       tender_carver
+0050a8a01e1b   hello-world              "/hello"                 13 seconds ago   Exited (0) 11 seconds ago                       kontener

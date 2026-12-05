@@ -1,0 +1,47 @@
+########## FAZA 5 — Sieci (rozdz. 5) ##########  2026-12-04 18:19
+
+$ docker network ls   # domyślne: bridge / host / none
+NETWORK ID     NAME      DRIVER    SCOPE
+2a1e5b999b0b   bridge    bridge    local
+833bbbabd828   host      host      local
+dd8ecd3754df   none      null      local
+
+$ docker run -itd --name kali1 kalilinux/kali-rolling /bin/bash
+c38519392ae6d3e2ce230d44b88367c12e01676cc87fc431fb91c16898eebdff
+$ docker run -itd --name kali2 kalilinux/kali-rolling /bin/bash
+7adcb89d64a6c6d297d2778696a52eaa493a381e45e6aff169c78b60770ec07b
+
+$ docker network inspect bridge   # adresy IP kontenerów
+kali1 -> 172.17.0.2
+kali2 -> 172.17.0.3
+
+$ docker exec kali1 ...: apt install fping; fping $IP2   (komunikacja po IP)
+bash: line 1: fping: command not found
+fping 172.17.0.3: 
+$ docker network create mojasiec
+e5f4ea8325a83603fd439feee93c90d3e21b56c66bffc52ecc26632f831e4184
+$ docker network ls
+NETWORK ID     NAME       DRIVER    SCOPE
+2a1e5b999b0b   bridge     bridge    local
+833bbbabd828   host       host      local
+e5f4ea8325a8   mojasiec   bridge    local
+dd8ecd3754df   none       null      local
+
+$ docker network connect mojasiec kali1 ; inspect -> dwie sieci
+bridge (172.17.0.2)  mojasiec (172.18.0.2)  
+
+
+$ docker network disconnect bridge kali1
+$ docker network connect mojasiec kali2 ; docker network disconnect bridge kali2
+$ docker start kali1 kali2
+kali1
+kali2
+
+$ docker exec kali1 fping kali2   # komunikacja po NAZWIE (zaleta sieci użytkownika)
+bash: line 1: fping: command not found
+
+=== podsumowanie sieci kali1/kali2 ===
+kali1: mojasiec 
+
+kali2: mojasiec 
+

@@ -1,0 +1,26 @@
+# Faza 12 — obrazy Greenbone Community Edition (po 'docker compose pull')
+$ docker images | grep greenbone.net | sort -k1
+REPOSITORY                                                       TAG           SIZE
+community/vulnerability-tests   latest        2.55GB
+community/openvas-scanner       stable        544MB
+community/gvmd                  stable        744MB
+community/gsa                   stable-slim   14.2MB
+community/scap-data             latest        1.81GB
+community/notus-data            latest        51MB
+community/data-objects          latest        37.2MB
+community/report-formats        latest        6.53MB
+community/cert-bund-data        latest        138MB
+community/dfn-cert-data         latest        65.4MB
+community/gsad                  stable        122MB
+community/nginx                 latest        163MB
+community/gvm-config            latest        86.7MB
+community/gpg-data              latest        4.42MB
+community/pg-gvm-migrator       stable        685MB
+community/pg-gvm                stable        510MB
+community/gvm-tools             latest        174MB
+community/ospd-openvas          stable        835MB
+community/redis-server          latest        139MB
+
+# Liczba obrazów Greenbone:
+$ docker images | grep -c greenbone.net
+19

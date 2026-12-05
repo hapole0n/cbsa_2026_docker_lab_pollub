@@ -1,0 +1,23 @@
+### konfiguracja VNC w kontenerze kali-gui ###
+vncpasswd bin: /usr/bin/vncpasswd
+### start: tightvncserver :0 -geometry 1366x768 -depth 24
+xauth:  file /root/.Xauthority does not exist
+
+New 'X' desktop is c8cf981f8882:0
+
+Starting applications specified in /root/.vnc/xstartup
+Log file is /root/.vnc/c8cf981f8882:0.log
+
+### pliki .vnc ###
+total 28
+drwxr-xr-x 2 root root 4096 Dec  4 17:49 .
+drwx------ 1 root root 4096 Dec  4 17:50 ..
+-rw-r--r-- 1 root root 6270 Dec  4 17:50 c8cf981f8882:0.log
+-rw-r--r-- 1 root root    6 Dec  4 17:49 c8cf981f8882:0.pid
+-rw------- 1 root root    8 Dec  4 17:49 passwd
+-rwxr-xr-x 1 root root  193 Dec  4 17:49 xstartup
+### nasłuch portu 5900 w kontenerze ###
+LISTEN 0      5            0.0.0.0:5900      0.0.0.0:*
+### procesy Xtightvnc/xfce ###
+  Xtightvnc (pid 18998)
+  xfce4-session (pid 19011)

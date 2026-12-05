@@ -1,0 +1,8 @@
+The push refers to repository [docker.io/cebularz2005/nmap]
+5f70bf18a086: Preparing
+5d24496f3829: Preparing
+5a13ab4fd379: Preparing
+5a13ab4fd379: Mounted from library/debian
+5f70bf18a086: Mounted from library/wordpress
+5d24496f3829: Pushed
+latest: digest: sha256:d5f6918fad2b610c6b3794a92bd9d82a7d6ef128f515d3b481b13b11244aecc5 size: 947
