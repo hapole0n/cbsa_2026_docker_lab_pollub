@@ -1,0 +1,50 @@
+# Dziennik rozwoju projektu
+
+Laboratorium cyberbezpieczeństwa w Dockerze — przedmiot *Cyberbezpieczeństwo systemów
+automatyki*, grupa IZIwE IP 2.3, rok akademicki 2026/2027.
+
+Projekt powstawał etapami — od podstaw konteneryzacji po skaner podatności i gotowe
+sprawozdanie. Poniżej kolejne kamienie milowe w porządku, w jakim były realizowane.
+
+---
+
+## Etap 1 — Środowisko i instalacja Dockera
+- przygotowanie maszyny wirtualnej (Ubuntu 20.04.6 LTS, jądro 5.15.0-139-generic);
+- instalacja silnika Docker z oficjalnego repozytorium (klucz GPG w `/etc/apt/keyrings`);
+- konfiguracja pracy bez uprawnień administratora (grupa `docker`).
+
+## Etap 2 — Obrazy, kontenery, sieci i woluminy
+- pobieranie, przeglądanie i usuwanie obrazów; pełny cykl życia kontenerów;
+- własne sieci użytkownika i rozwiązywanie nazw; woluminy nazwane i `bind mount`.
+
+## Etap 3 — Cele treningowe w wydzielonej sieci
+- Metasploitable2 i DVWA uruchomione w osobnej sieci użytkownika `nauka`;
+- inwentaryzacja usług celu poleceniem `nmap -sV`; modyfikacja `php.ini` (DVWA).
+
+## Etap 4 — Własne obrazy i aplikacja wielokontenerowa
+- obraz `kali-my-image` z pliku `Dockerfile` (narzędzia + serwer Apache);
+- kontener Kali z pulpitem XFCE przez VNC; obraz `nmap` jako jednorazowe narzędzie;
+- aplikacja WordPress + MySQL przez `docker compose`.
+
+## Etap 5 — Skaner Greenbone i analiza podatności
+- wdrożenie stosu Greenbone Community Edition (19 obrazów), synchronizacja feedów;
+- definicja celu i zadania w GSA, pełny skan Metasploitable2;
+- analiza raportu GVM według schematu *podatność → charakter → skutek → naprawa*.
+
+## Etap 6 — Aplikacja webowa i publikacja obrazu
+- OWASP Juice Shop: wstrzyknięcie SQL i DOM XSS (mechanizm i obrona);
+- publikacja własnego obrazu `nmap` w rejestrze DockerHub (push/pull, zgodność `digest`).
+
+## Etap 7 — Sprawozdanie (ReportLab) i dokumentacja
+- generator PDF (`uklad.py` + `generuj_sprawozdanie.py`) w układzie wzoru uczelni:
+  strona tytułowa, spis treści, ciemne listingi konsoli, czarno-białe schematy;
+- treść sekcji 1–22, tabele podatności i odstępstw, załączniki (Dockerfile / compose);
+- README w układzie Best-README-Template, baner, licencja; publikacja repozytorium.
+
+## Rozszerzenie sprawozdania
+- przeprojektowana strona tytułowa (podtytuł, odniesienie do książki, prowadzący);
+- dodatkowe listingi z surowych logów (parametry maszyny, repozytorium Docker, VNC,
+  uruchomienie stosu i sieć skanu Greenbone, potwierdzenie podatności);
+- tabele poleceń Dockera, obrazów Greenbone i zawartości repozytorium;
+- dodatkowe zrzuty ekranu (listy Targets/Tasks w GSA, logowanie Juice Shop);
+- objętość sprawozdania wzrosła z 20 do 24 stron.
