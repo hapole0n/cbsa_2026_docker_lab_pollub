@@ -1,0 +1,22 @@
+# U4 — Test łączności narzędziem fping (rozdz. 5.5 książki)   2026-12-14
+# Dwa kontenery Kali w sieci użytkownika "nauka": kali1 (172.19.0.2), kali2 (172.19.0.3).
+# W obrazie bazowym Kali narzędzia fping brak; doinstalowano je w uruchomionym kontenerze.
+
+# oficjalne lustro Kali zwracało 503 (http.kali.org, kali.download) — jak w trakcie laboratorium;
+# użyto działającego lustra zapasowego (ftp.halifax.rwth-aachen.de) i odnotowano to w sekcji 20.
+$ docker exec kali1 apt-get update
+$ docker exec kali1 apt-get install -y fping
+$ docker exec kali1 fping -v
+fping: Version 5.5
+
+# ===== test łączności PO NAZWIE (zaleta sieci użytkownika — wbudowany DNS) =====
+$ docker exec kali1 fping kali2
+kali2 is alive
+
+# ===== dla porównania — po adresie IP =====
+$ docker exec kali1 fping 172.19.0.3
+172.19.0.3 is alive
+
+# ===== potwierdzenie rozwiązywania nazwy w sieci "nauka" =====
+$ docker exec kali1 getent hosts kali2
+172.19.0.3      kali2

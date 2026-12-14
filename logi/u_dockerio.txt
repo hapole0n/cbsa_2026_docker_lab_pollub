@@ -1,0 +1,11 @@
+Unable to find image 'ubuntu:20.04' locally
+20.04: Pulling from library/ubuntu
+13b7e930469f: Pulling fs layer
+d49f7165cd13: Download complete
+13b7e930469f: Download complete
+13b7e930469f: Pull complete
+Digest: sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214
+Status: Downloaded newer image for ubuntu:20.04
+# pakiet dystrybucyjny docker.io zainstalowany (z repozytorium systemu)
+Docker version 26.1.3, build 26.1.3-0ubuntu1~20.04.1
+Docker version 26.1.3, build 26.1.3-0ubuntu1~20.04.1

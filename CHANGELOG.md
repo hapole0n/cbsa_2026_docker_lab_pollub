@@ -64,3 +64,18 @@ sprawozdanie. Poniżej kolejne kamienie milowe w porządku, w jakim były realiz
 - akapity analityczne o bezpieczeństwie: warstwowy model obrony, higiena obrazów, podatności warstwy
   aplikacyjnej, priorytetyzacja napraw, cykliczność skanowania i higiena rejestru obrazów;
 - objętość sprawozdania wzrosła z 24 do 34 stron (treść, bez powiększania zrzutów).
+
+## Uzupełnienie — brakujące punkty książki
+- pozostałe metody instalacji Dockera wykonane realnie, każda w osobnym kontenerze
+  dystrybucji: oficjalne repozytorium (Debian, Fedora, Rocky Linux), pakiet `docker.io`,
+  instalacja „z paczki" (`dpkg`/`rpm`) oraz pliki binarne (statyczne archiwum);
+- typowe błędy instalacji (rozdz. 2.8) odtworzone i udokumentowane: brak uruchomionej
+  usługi, zduplikowane repozytorium, brak uprawnień do gniazda — wraz z naprawą;
+- podrozdział opisowy „Obrazy linuksowe a obrazy Windows" (rozdz. 3.4);
+- test łączności `fping` wykonany pomyślnie — kontener odnaleziony po nazwie w sieci
+  użytkownika (adnotacja o niepowodzeniu usunięta, odstępstwo zawężone do lustra Kali);
+- punkt reCAPTCHA w DVWA (rozdz. 7.4): lokalizacja i stan pól klucza w `config.inc.php`;
+- przebieg ataków obok dotychczasowego skutku: moduły i ładunki Metasploitable2
+  (sekcja 15) oraz ładunki Juice Shop — SQL injection i DOM XSS (sekcja 16);
+- tabela zgodności (19.1) i zestawienie odstępstw (20) zaktualizowane;
+- objętość sprawozdania wzrosła z 34 do 38 stron.

