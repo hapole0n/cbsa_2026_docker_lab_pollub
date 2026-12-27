@@ -1,0 +1,52 @@
+# The WordPress of the class (compose/compose.yaml) after a review: fixed branches instead of latest, passwords from
+# lab/.env, the page only on 127.0.0.1, the database in a network without a way out, WordPress starts when it answers.
+name: cbsa-wordpress
+
+services:
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD:?run lab/lab.sh env first}
+    volumes: [database:/var/lib/mysql]
+    networks: [database]
+    healthcheck:
+      # over TCP, because the temporary server of the first start listens only on its socket
+      test: ["CMD-SHELL", 'mysqladmin ping -h 127.0.0.1 -u wordpress -p"$$MYSQL_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  wordpress:
+    image: wordpress:6.8
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: database:3306
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?run lab/lab.sh env first}
+      WORDPRESS_DB_NAME: wordpress
+    volumes: [files:/var/www/html]
+    ports: ["127.0.0.1:8080:80"]
+    networks: [database, web]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1/wp-includes/images/blank.gif"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  database:
+  files:
+
+networks:
+  database:
+    internal: true
+  web:
