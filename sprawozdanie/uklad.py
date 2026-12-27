@@ -700,6 +700,8 @@ class Dokument(BaseDocTemplate):
         y = 404
         for etykieta, wartosc in [("Rok akademicki:", m["ROK_AKADEMICKI"]), ("Grupa:", m["GRUPA"]),
                                   ("Wykonał:", m["AUTOR"]), ("Prowadzący:", m["PROWADZACY"])]:
+            if not wartosc:      # pole puste: wiersz pominięty
+                continue
             c.setFont("TNR", 12.5); c.drawCentredString(W / 2, H - y - asc(12.5), etykieta)
             c.setFont("TNR", 13.5); c.drawCentredString(W / 2, H - y - 23 - asc(13.5), wartosc)
             y += 68
