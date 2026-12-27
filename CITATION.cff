@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Docker laboratory for cyber security"
+type: software
+version: 1.0.0
+date-released: 2026-12-27
+authors:
+  - family-names: Kropyva
+    given-names: Oleh
+    affiliation: "Lublin University of Technology"
+repository-code: "https://github.com/hapole0n/cbsa_2026_docker_lab_pollub"
+keywords: [docker, greenbone, openvas, vulnerability assessment]
+references:
+  - type: report
+    title: "Sprawozdanie: Laboratorium cyberbezpieczeństwa w Dockerze"
+    authors:
+      - family-names: Kropyva
+        given-names: Oleh
+    year: 2026
+    languages: [pl]
+    institution:
+      name: "Politechnika Lubelska"

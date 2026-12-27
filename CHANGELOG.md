@@ -1,81 +1,25 @@
-# Dziennik rozwoju projektu
+# Changelog
 
-Laboratorium cyberbezpieczeństwa w Dockerze — przedmiot *Cyberbezpieczeństwo systemów
-automatyki*, grupa IZIwE IP 2.3, rok akademicki 2026/2027.
+## 1.0.0, 27 December 2026
 
-Projekt powstawał etapami — od podstaw konteneryzacji po skaner podatności i gotowe
-sprawozdanie. Poniżej kolejne kamienie milowe w porządku, w jakim były realizowane.
+### Added
+- `gvmreport`, a Python package that reads the XML reports of the Greenbone scanner: summary, lists by severity, CVE and port, a plan of 12 repairs, comparison of two scans, comparison with nmap, JSON, charts, and a scan over GMP that exports all classes.
+- The laboratory as compose files in `lab/`: three targets pinned by digest in a network without a way out, a probe with nmap, the scanner of Greenbone from a fixed commit, WordPress after a review. One script, one Makefile.
+- `docs/FIXES.md`: settings for every repair and the list of the 55 sure findings.
+- 86 tests, `results.json`, three charts, four films.
+- README in English, CI for the package and for the laboratory files, a workflow that starts the targets when somebody asks for it.
 
----
+### Changed
+- The Polish README moved to `README.pl.md` and is new.
+- The PDF of the report is the version of 14 December without the name of the lecturer. The generator leaves an empty field out.
+- The new code has the MIT licence (`LICENSE-CODE`). The licence of the report did not change.
 
-## Etap 1 — Środowisko i instalacja Dockera
-- przygotowanie maszyny wirtualnej (Ubuntu 20.04.6 LTS, jądro 5.15.0-139-generic);
-- instalacja silnika Docker z oficjalnego repozytorium (klucz GPG w `/etc/apt/keyrings`);
-- konfiguracja pracy bez uprawnień administratora (grupa `docker`).
+### Removed
+- The preview of the report in the old README. The old banner stays in `docs/readme/`, other pages link to it.
 
-## Etap 2 — Obrazy, kontenery, sieci i woluminy
-- pobieranie, przeglądanie i usuwanie obrazów; pełny cykl życia kontenerów;
-- własne sieci użytkownika i rozwiązywanie nazw; woluminy nazwane i `bind mount`.
+## Work in class, December 2026
 
-## Etap 3 — Cele treningowe w wydzielonej sieci
-- Metasploitable2 i DVWA uruchomione w osobnej sieci użytkownika `nauka`;
-- inwentaryzacja usług celu poleceniem `nmap -sV`; modyfikacja `php.ini` (DVWA).
-
-## Etap 4 — Własne obrazy i aplikacja wielokontenerowa
-- obraz `kali-my-image` z pliku `Dockerfile` (narzędzia + serwer Apache);
-- kontener Kali z pulpitem XFCE przez VNC; obraz `nmap` jako jednorazowe narzędzie;
-- aplikacja WordPress + MySQL przez `docker compose`.
-
-## Etap 5 — Skaner Greenbone i analiza podatności
-- wdrożenie stosu Greenbone Community Edition (19 obrazów), synchronizacja feedów;
-- definicja celu i zadania w GSA, pełny skan Metasploitable2;
-- analiza raportu GVM według schematu *podatność → charakter → skutek → naprawa*.
-
-## Etap 6 — Aplikacja webowa i publikacja obrazu
-- OWASP Juice Shop: wstrzyknięcie SQL i DOM XSS (mechanizm i obrona);
-- publikacja własnego obrazu `nmap` w rejestrze DockerHub (push/pull, zgodność `digest`).
-
-## Etap 7 — Sprawozdanie (ReportLab) i dokumentacja
-- generator PDF (`uklad.py` + `generuj_sprawozdanie.py`) w układzie wzoru uczelni:
-  strona tytułowa, spis treści, ciemne listingi konsoli, czarno-białe schematy;
-- treść sekcji 1–22, tabele podatności i odstępstw, załączniki (Dockerfile / compose);
-- README w układzie Best-README-Template, baner, licencja; publikacja repozytorium.
-
-## Rozszerzenie sprawozdania
-- przeprojektowana strona tytułowa (podtytuł, odniesienie do książki, prowadzący);
-- dodatkowe listingi z surowych logów (parametry maszyny, repozytorium Docker, VNC,
-  uruchomienie stosu i sieć skanu Greenbone, potwierdzenie podatności);
-- tabele poleceń Dockera, obrazów Greenbone i zawartości repozytorium;
-- dodatkowe zrzuty ekranu (listy Targets/Tasks w GSA, logowanie Juice Shop);
-- objętość sprawozdania wzrosła z 20 do 24 stron.
-
-## Rozszerzenie — listingi z logów, schematy i pogłębiona analiza raportu GVM
-- nowe schematy czarno-białe: cykl życia kontenera, warstwy obrazu `kali-my-image`
-  według pliku `Dockerfile`, wolumin nazwany a `bind mount`, mapa całego laboratorium;
-- nowe tabele: usługi Metasploitable2 z `nmap -sV` (21 portów), zalecenia utwardzania
-  usług, mapowanie portów usług, parametry skanu w GSA, słownik kluczowych pojęć;
-- pogłębiona analiza raportu GVM z eksportu XML: dalsze podatności klasy High oraz
-  podatności potwierdzone aktywnie (z uwzględnieniem pewności wykrycia QoD);
-- dodatkowe listingi z surowych logów: przebieg budowy obrazu (`buildkit`), pełny wykaz
-  19 obrazów stosu Greenbone, szczegóły publikacji obrazu (`Mounted from`, `digest`);
-- wyjaśnienia „co to daje / dlaczego tak" w rozdziałach teoretycznych i praktycznych;
-- schemat przepływu danych skanowania Greenbone oraz schemat „od powierzchni ataku do obrony w głąb";
-- tabela wpływu progu pewności wykrycia (QoD) na rozkład klas ryzyka;
-- akapity analityczne o bezpieczeństwie: warstwowy model obrony, higiena obrazów, podatności warstwy
-  aplikacyjnej, priorytetyzacja napraw, cykliczność skanowania i higiena rejestru obrazów;
-- objętość sprawozdania wzrosła z 24 do 34 stron (treść, bez powiększania zrzutów).
-
-## Uzupełnienie — brakujące punkty książki
-- pozostałe metody instalacji Dockera wykonane realnie, każda w osobnym kontenerze
-  dystrybucji: oficjalne repozytorium (Debian, Fedora, Rocky Linux), pakiet `docker.io`,
-  instalacja „z paczki" (`dpkg`/`rpm`) oraz pliki binarne (statyczne archiwum);
-- typowe błędy instalacji (rozdz. 2.8) odtworzone i udokumentowane: brak uruchomionej
-  usługi, zduplikowane repozytorium, brak uprawnień do gniazda — wraz z naprawą;
-- podrozdział opisowy „Obrazy linuksowe a obrazy Windows" (rozdz. 3.4);
-- test łączności `fping` wykonany pomyślnie — kontener odnaleziony po nazwie w sieci
-  użytkownika (adnotacja o niepowodzeniu usunięta, odstępstwo zawężone do lustra Kali);
-- punkt reCAPTCHA w DVWA (rozdz. 7.4): lokalizacja i stan pól klucza w `config.inc.php`;
-- przebieg ataków obok dotychczasowego skutku: moduły i ładunki Metasploitable2
-  (sekcja 15) oraz ładunki Juice Shop — SQL injection i DOM XSS (sekcja 16);
-- tabela zgodności (19.1) i zestawienie odstępstw (20) zaktualizowane;
-- objętość sprawozdania wzrosła z 34 do 38 stron.
+- 14 December: missing points of the book, that is other ways to install Docker, three typical errors and their repair, `fping`, the reCAPTCHA fields of DVWA, the course of the four confirmations. 38 pages.
+- 6 December: more listings from the logs, drawings, a deeper reading of the scan report. 34 pages.
+- 5 December: first version of the repository: Dockerfiles, WordPress in Compose, logs, two reports in XML, screenshots, the report with 24 pages and the program that makes it.
+- 4 December: the laboratory itself, from the installation of Docker at 18:08 to the end of the scan at 23:22.
