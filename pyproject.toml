@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gvmreport"
+version = "1.0.0"
+description = "Reads reports of the Greenbone scanner: tables by severity, comparison of two scans, a plan of repairs and charts"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE-CODE"]
+authors = [{ name = "Oleh Kropyva", email = "mail@kropyva.com" }]
+dependencies = ["defusedxml>=0.7.1"]
+
+[project.optional-dependencies]
+charts = ["matplotlib>=3.8"]
+test = ["pytest>=8", "ruff>=0.6", "pyyaml>=6"]
+pictures = ["numpy>=2.0", "pillow>=10", "matplotlib>=3.8"]
+
+[project.scripts]
+gvmreport = "gvmreport.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["tools/style", "sprawozdanie"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+[tool.ruff.lint.isort]
+known-third-party = ["okna", "ostre", "wykres"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
