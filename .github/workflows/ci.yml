@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  gvmreport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -e ".[test,charts]"
+      - run: ruff check .
+      - run: pytest -q
+      - run: make report
+      - name: results.json and the list in docs/FIXES.md are current
+        run: python tools/results.py && git diff --exit-code results.json docs/FIXES.md
+
+  laboratory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: hadolint, a fixed version with its checksum
+        run: |
+          curl -fsSL -o hadolint https://github.com/hadolint/hadolint/releases/download/v2.15.0/hadolint-linux-x86_64
+          echo "eb8eb4dd06a068cce65cb84743fba69f09ed12a36ff13d58f9af090d6d696970  hadolint" | sha256sum --check
+          sudo install hadolint /usr/local/bin/hadolint && rm hadolint
+      - name: Compose files, scripts and Dockerfiles
+        run: make check
