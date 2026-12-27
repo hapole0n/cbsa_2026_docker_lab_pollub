@@ -1,0 +1,67 @@
+# Targets of the laboratory and a container that looks at them. They are vulnerable on purpose:
+# the network has no way out (internal), and no port is published.
+name: cbsa-lab
+
+x-target: &target
+  restart: "no"
+  networks: [lab]
+  pids_limit: 512
+  mem_limit: 1g
+
+services:
+  metasploitable:
+    <<: *target
+    image: tleemcjr/metasploitable2@sha256:e559450b37dccc1909eafa2df5b20bb052e1bd801246f4539a3ef183d5f7288a
+    command: ["sh", "-c", "/bin/services.sh && bash"]
+    stdin_open: true
+    tty: true
+
+  dvwa:
+    <<: *target
+    image: vulnerables/web-dvwa@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
+
+  juice-shop:
+    <<: *target
+    image: bkimminich/juice-shop@sha256:bf5cb00387fe6dee800d8171cd99ede78a9096d59aa88875d39ad48e9558148f
+
+  # The old images have no tools for a healthcheck of their own. This container asks all three over the network
+  # and is healthy when they answer, so `docker compose up --wait` waits for the whole laboratory.
+  probe:
+    build: images/probe
+    networks: [lab]
+    depends_on: [metasploitable, dvwa, juice-shop]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z -w 2 metasploitable 445 && nc -z -w 2 dvwa 80 && nc -z -w 2 juice-shop 3000"]
+      interval: 10s
+      timeout: 8s
+      retries: 18
+      start_period: 20s
+
+  # Only with `make view`: the two web applications in the browser of this computer, on 127.0.0.1 and nowhere else.
+  view-dvwa: &view
+    profiles: [view]
+    build: images/probe
+    command: ["socat", "TCP-LISTEN:8081,fork,reuseaddr", "TCP:dvwa:80"]
+    networks: [lab, view]
+    ports: ["127.0.0.1:8081:8081"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+  view-juice-shop:
+    <<: *view
+    command: ["socat", "TCP-LISTEN:3000,fork,reuseaddr", "TCP:juice-shop:3000"]
+    ports: ["127.0.0.1:3000:3000"]
+
+networks:
+  lab:
+    name: cbsa-lab
+    internal: true
+  view:
+    name: cbsa-view
