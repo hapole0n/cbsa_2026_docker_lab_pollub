@@ -36,7 +36,9 @@ def cmd_summary(a: argparse.Namespace) -> int:
     }
     print(f"{scan.task}, {scan.started} to {scan.ended}\nfilter of the export: {scan.filter}\n")
     rows = [[level, *(s.get(level, 0) for s in sets.values())] for level in LEVELS]
-    print(table(["class", *sets], [*rows, ["all", *(sum(s.values()) for s in sets.values())]], a.markdown))
+    rows.append(["all", *(sum(s.values()) for s in sets.values())])
+    rows.append(["without Log", *(sum(s.values()) - s.get("Log", 0) for s in sets.values())])
+    print(table(["class", *sets], rows, a.markdown))
     print("\nHow sure the scanner is (without Log, every weakness once)")
     qods = Counter(f.qod for f in unique(weak))
     rows = [[q, n, qod_meaning(q)] for q, n in sorted(qods.items(), reverse=True)]
@@ -85,7 +87,8 @@ def cmd_hosts(a: argparse.Namespace) -> int:
 
 
 def cmd_plan(a: argparse.Namespace) -> int:
-    items = plan(chosen(load(a.report), a))[: a.top or None]
+    scan = load(a.report)
+    items = plan(chosen(scan, a))[: a.top or None]
     rows, sure, total = [], 0, 0
     for n, i in enumerate(items, 1):
         sure, total = sure + i.sure, total + len(i.findings)
@@ -98,6 +101,10 @@ def cmd_plan(a: argparse.Namespace) -> int:
     print(
         "\nCalculated from the list of one scan. Whether a repair works is shown by a second scan and `gvmreport diff`."
     )
+    for level, n in scan.missing_levels().items():
+        if level != "Log":
+            gap = f"{n} results of the class {level} are not in this file"
+            print(f"WARNING: {gap}. What they need comes before this list.")
     return 0
 
 
