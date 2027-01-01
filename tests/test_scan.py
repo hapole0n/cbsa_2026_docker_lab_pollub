@@ -72,7 +72,7 @@ def test_stopped_scan(root, tmp_path):
 
 
 def test_missing_scan_configuration_points_to_the_feeds():
-    """In class the first loading took an hour and a half, before that gvmd does not know "Full and fast"."""
+    """In December the first loading took an hour and a half, before that gvmd does not know "Full and fast"."""
     answer = '<create_task_response status="404" status_text="Failed to find config"/>'
     with pytest.raises(ScanFailed, match="feeds may still be loading"):
         Gmp(lambda _: answer).create_task("a", "b")

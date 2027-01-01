@@ -3,7 +3,6 @@ message: "If you use this work, please cite it as below."
 title: "Docker laboratory for cyber security"
 type: software
 version: 1.0.0
-date-released: 2026-12-27
 authors:
   - family-names: Kropyva
     given-names: Oleh

@@ -103,7 +103,7 @@ def run(
     tell: Callable[[str], None] = print,
     sleep: Callable[[float], None] = time.sleep,
 ) -> Path:
-    """The whole scan. In class it took one hour for Metasploitable2."""
+    """The whole scan. On 4 December 2026 it took one hour for Metasploitable2."""
     task = gmp.create_task(f"Laboratory: {host}", gmp.create_target(host))
     report = gmp.start(task)
     while True:

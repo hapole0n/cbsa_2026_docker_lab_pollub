@@ -2,7 +2,7 @@ MIT License
 
 Copyright (c) 2026 Oleh Kropyva
 
-This licence covers the files added in December 2026 with the package:
+This licence covers the files added since 27 December 2026 with the package:
 src/, tests/, tools/ (without tools/style/fonts/), lab/, Makefile, pyproject.toml,
 .github/, docs/FIXES.md. Everything else in the repository, above all the
 report in sprawozdanie/, the logs in logi/ and the screenshots in zrzuty/, stays

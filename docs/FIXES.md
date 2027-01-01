@@ -1,10 +1,15 @@
 # What to repair, and how
 
-Every finding of the scan of 4 December 2026 belongs to one of twelve repairs. The order is the one of `gvmreport plan`: first the repairs that close a sure finding of the class High, then by the number of sure findings. Sure means a quality of detection (QoD) of 70 or more, the default limit of the scanner.
+Every finding in the exported file of the scan of 4 December 2026 belongs to one of twelve repairs. The order is the one of `gvmreport plan`: first the repairs that close a sure finding of the class High, then by the number of sure findings. Sure means a quality of detection (QoD) of 70 or more, the default limit of the scanner.
 
 Metasploitable2 is a training machine and stays as it is. The settings below are for a real server with the same report. They are taken from the solutions in the report and from the manuals of the programs, and they were not tried on the target.
 
-The 97 results of the class Critical are missing in both exported files, see the README. A [screenshot](../zrzuty/faza13_report_results.png) shows two of them: TWiki on port 80, which goes away with repair 2, and Distributed Ruby on port 8787, where the service has to be stopped. What the others are the files do not say.
+## Before the list: what the file does not hold
+The 97 results of the class Critical are missing in both exported files, see the README. They would stand first. Three places are known without them, what the others are the files do not say.
+
+- **Port 8787, Distributed Ruby**, 10.0 on a [screenshot](../zrzuty/faza13_report_results.png). None of the twelve repairs covers it: stop the service, or let it listen only on localhost.
+- **Port 80, TWiki**, 10.0 on the same screenshot. Repair 2 removes it, and for this reason it comes before repair 1.
+- **Port 1524, an open root shell.** The answer stands in the [nmap list](../logi/faza06_full.txt), the test of the scanner ran out of time. On a real server this means that somebody was there already: take it off the network, set it up again from a clean image, change all passwords and keys that were on it.
 
 ## 1. TLS of Postfix and PostgreSQL
 Generate a key of 2048 bits or more and a certificate signed with SHA-256, then allow only current protocols.
@@ -42,7 +47,7 @@ TraceEnable Off
 The alias for `/doc` goes away, WebDAV is switched off, the version is a current 2.4.
 
 ## 5. rlogin, rsh and telnet
-Remove `rlogin`, `rsh`, `rexec` and `telnet` from inetd, uninstall their servers, delete all `.rhosts` files and `/etc/hosts.equiv`. SSH with keys does the same work encrypted. In class rsh gave a root shell without a password (section 15 of the report), so this repair is small and important.
+Remove `rlogin`, `rsh`, `rexec` and `telnet` from inetd, uninstall their servers, delete all `.rhosts` files and `/etc/hosts.equiv`. SSH with keys does the same work encrypted. In December rsh gave a root shell without a password (section 15 of the report), so this repair is small and important.
 
 ## 6. IRC
 From November 2009 to June 2010 some mirrors distributed UnrealIRCd 3.2.8.1 with a back door. Uninstall it, look for other traces on the machine, and check signatures of packages that do not come from the distribution.
@@ -70,7 +75,7 @@ A supported version, `server min protocol = SMB2`, no `username map script`, por
 `disable_vrfy_command = yes`, and `inet_interfaces = loopback-only` when the machine receives no mail.
 
 ## 12. PostgreSQL
-A supported version, `listen_addresses = 'localhost'`, `scram-sha-256` in `pg_hba.conf`, a new password for `postgres`. In class the default one opened the database.
+A supported version, `listen_addresses = 'localhost'`, `scram-sha-256` in `pg_hba.conf`, a new password for `postgres`. In December the default one opened the database.
 
 ## All sure findings
 <!-- findings:start -->
