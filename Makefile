@@ -7,7 +7,7 @@ REPORT ?= $(or $(lastword $(sort $(filter-out out/nmap.xml,$(wildcard out/*.xml)
 help: ## this list
 	@awk -F ':.*## ' '/^[a-z]+:.*## /{printf "make %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-up: ## targets and the probe in a network without a way out
+up: ## targets and the probe in an isolated network, see the warning in the README
 	lab/lab.sh up
 view: ## the same, with DVWA and Juice Shop on 127.0.0.1
 	lab/lab.sh view
@@ -17,7 +17,7 @@ inventory: ## nmap on all 65535 ports of Metasploitable2, result in out/nmap.xml
 	lab/lab.sh inventory
 scan: ## Greenbone scan of Metasploitable2, result in out/
 	lab/lab.sh scan
-report: ## tables and charts of the newest report in out/, without one: of the report from class
+report: ## tables and charts of the newest report in out/, without one: of the report of 4 December
 	gvmreport summary $(REPORT)
 	gvmreport plan $(REPORT) --steps
 	gvmreport charts $(REPORT) --out out/charts

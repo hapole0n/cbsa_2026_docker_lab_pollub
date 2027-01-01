@@ -15,7 +15,11 @@ def lab(root):
 
 
 def test_targets_have_no_way_out_and_no_open_port(lab):
-    assert lab["networks"]["lab"]["internal"] is True
+    """internal alone leaves the computer that runs Docker an address in the network, isolated takes it away."""
+    network = lab["networks"]["lab"]
+    assert network["internal"] is True
+    assert network["driver_opts"] == {"com.docker.network.bridge.gateway_mode_ipv4": "isolated"}
+    assert network["enable_ipv6"] is False
     for name in TARGETS:
         service = lab["services"][name]
         assert service["networks"] == ["lab"]
@@ -33,7 +37,7 @@ def test_published_ports_are_local(root):
     assert seen == 3
 
 
-def test_targets_are_the_images_from_class(root, lab):
+def test_targets_are_the_images_of_december(root, lab):
     """The digests stand in the logs of 4 December, written there by docker pull."""
     logs = "".join(p.read_text(encoding="utf-8", errors="ignore") for p in sorted((root / "logi").glob("faza*")))
     for name in TARGETS:

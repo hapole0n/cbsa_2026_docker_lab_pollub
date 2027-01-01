@@ -20,6 +20,18 @@ wordpress() { docker compose --env-file lab/.env -f lab/wordpress.yaml "$@"; }
 checksum() { if command -v sha256sum > /dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
 secret() { od -An -N16 -tx1 /dev/urandom | tr -d ' \n'; }
 
+# An older engine does not know the gateway mode isolated and may leave it out without a word.
+need_engine() {
+  local version
+  version=$(docker version --format '{{.Server.Version}}') || return 1
+  case "${version%%.*}" in
+    '' | *[!0-9]* | [0-9] | 1[0-9] | 2[0-7])
+      echo "Docker Engine $version: a target could reach services of this computer, 28 or newer is needed" >&2
+      return 1
+      ;;
+  esac
+}
+
 # passwords for this computer only, the file is in .gitignore
 make_env() {
   [ -f lab/.env ] && return
@@ -53,14 +65,14 @@ set_password() {
 case "${1:-}" in
   env) make_env ;;
   fetch) fetch ;;
-  up) targets up -d --build --wait ;;
-  view) targets --profile view up -d --build --wait && echo "DVWA http://127.0.0.1:8081  Juice Shop http://127.0.0.1:3000" ;;
+  up) need_engine && targets up -d --build --wait ;;
+  view) need_engine && targets --profile view up -d --build --wait && echo "DVWA http://127.0.0.1:8081  Juice Shop http://127.0.0.1:3000" ;;
   scanner)
     make_env
     fetch
     greenbone up -d
     set_password
-    echo "https://127.0.0.1 user admin, password in lab/.env. The first loading of the feeds took an hour and a half in class."
+    echo "https://127.0.0.1 user admin, password in lab/.env. The first loading of the feeds took an hour and a half in December."
     ;;
   inventory)
     mkdir -p out

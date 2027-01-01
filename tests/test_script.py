@@ -18,7 +18,9 @@ import json, os, sys
 args, command = sys.argv[1:], os.environ.get("GMP_COMMAND", "")
 with open(os.environ["CALLS"], "a") as f:
     f.write(json.dumps(args) + "\\n")
-if "nmap" in args:
+if args[0] == "version":
+    print(os.environ.get("ENGINE", "28.1.1"))
+elif "nmap" in args:
     print('<?xml version="1.0"?><!DOCTYPE nmaprun><nmaprun><host><ports><port protocol="tcp" portid="6697">'
           '<state state="open"/><service name="irc"/></port></ports></host></nmaprun>')
 elif "gvm-tools" in args:
@@ -55,10 +57,13 @@ def lab(root, tmp_path):
         "REPORT": str(root / "logi/faza13_report_full.xml"),
     }
 
-    def run(*args):
-        r = subprocess.run([tmp_path / "lab/lab.sh", *args], env=env, capture_output=True, text=True, check=False)
+    def run(*args, **more):
+        r = subprocess.run(
+            [tmp_path / "lab/lab.sh", *args], env=env | more, capture_output=True, text=True, check=False
+        )
         calls = tmp_path / "calls"
         r.calls = [json.loads(line) for line in calls.read_text().splitlines()] if calls.exists() else []
+        r.calls = [c for c in r.calls if c[0] != "version"]
         return r
 
     run.folder = tmp_path
@@ -69,6 +74,20 @@ def test_up_builds_and_waits(lab):
     r = lab("up")
     assert r.returncode == 0, r.stderr
     assert r.calls == [["compose", "-f", "lab/compose.yaml", "up", "-d", "--build", "--wait"]]
+
+
+@pytest.mark.parametrize("engine", ["27.5.1", "20.10.24", "9.1", "", "dev"])
+@pytest.mark.parametrize("command", ["up", "view"])
+def test_an_engine_without_the_isolated_mode_starts_nothing(lab, command, engine):
+    r = lab(command, ENGINE=engine)
+    assert r.returncode == 1
+    assert "28 or newer is needed" in r.stderr
+    assert r.calls == []
+
+
+@pytest.mark.parametrize("engine", ["28.0.0", "29.10.2", "30.0.0-rc.1", "100.1"])
+def test_newer_engines_are_accepted(lab, engine):
+    assert lab("up", ENGINE=engine).returncode == 0
 
 
 def test_passwords_are_random_and_private(lab):

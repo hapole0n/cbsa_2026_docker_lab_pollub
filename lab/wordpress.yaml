@@ -1,4 +1,4 @@
-# The WordPress of the class (compose/compose.yaml) after a review: fixed branches instead of latest, passwords from
+# The WordPress of December (compose/compose.yaml) after a review: fixed branches instead of latest, passwords from
 # lab/.env, the page only on 127.0.0.1, the database in a network without a way out, WordPress starts when it answers.
 name: cbsa-wordpress
 
