@@ -1,4 +1,4 @@
-"""Films of the README, drawn from the report, the logs and the screenshots of the class.
+"""Films of the README, drawn from the report, the logs and the screenshots of December 2026.
 
 python tools/films.py [banner sieve tour console] [--mp4 FOLDER]
 """
@@ -144,10 +144,10 @@ def banner() -> tuple[list, list[int]]:
     base.text(c.x + 8, c.y + 4, "Docker lab", "h1", NAVY)
     text = [
         "One vulnerable machine,",
-        "one hour of scanning,",
-        "601 results. What is left",
-        "after sorting: 55 sure",
-        "ones and 12 repairs.",
+        "one hour, 601 results.",
+        "The export lost the 97",
+        "worst. Of the others 55",
+        "are different and sure.",
     ]
     base.lines(c.x + 9, c.y + 50, text, "lead", step=20)
     for i, t in enumerate(times):
@@ -161,7 +161,7 @@ def banner() -> tuple[list, list[int]]:
             238,
             "network laboratorium",
             "globe",
-            status=["4 December 2026", "a port gets the colour of its worst finding"],
+            status=["4 December 2026", "colour of a port: worst finding in the file"],
         )
         network(s, c, r, t, before, i)
         done = i == n - 1
@@ -195,7 +195,7 @@ CAPTIONS = (
     ("352", "are weaknesses", "the class Log only says what runs on the machine"),
     ("310", "are different", "35 came twice for two names of the host, 7 for two copies of jQuery"),
     ("55", "are sure", "quality of detection 70 % or more, the default limit of the scanner"),
-    ("12", "repairs, in the order of work", "tiles: the sure findings, on the right: how many of all"),
+    ("12", "repairs for what is in the file", "tiles: the sure findings, on the right: how many of all"),
 )
 
 
@@ -299,7 +299,7 @@ SCREENS = (
 
 
 def tour() -> tuple[list, list[int]]:
-    """The screenshots of the class, opened one after another."""
+    """The screenshots of December, opened one after another."""
     w, h = 612, 392
     pictures = [kadr(Image.open(ROOT / "zrzuty" / name), w, h, cx, cy, zoom) for name, _, _, cx, cy, zoom in SCREENS]
     frames, ms = [], []
@@ -315,7 +315,7 @@ def tour() -> tuple[list, list[int]]:
                 s.rect(Box(c.x + 48, y + 8, s.width(title, "ui") + 7, 17), NAVY)
             s.text(c.x + 51, y + 10, title, "ui", WHITE if k == chosen else BLACK)
         name, title, icon, *_ = SCREENS[shown]
-        c = s.window(214, 8, 618, 436, f"{title}: {name}", icon, status="from class, December 2026")
+        c = s.window(214, 8, 618, 436, f"{title}: {name}", icon, status="screenshot of December 2026")
         s.foto(Box(c.x - 1, c.y, w, h), pictures[shown])
         s.taskbar([("folder", "zrzuty"), (icon, title.split(" and ")[0])], f"{shown + 1} / {len(SCREENS)}", active=1)
         s.cursor(*pointer)

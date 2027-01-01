@@ -57,7 +57,7 @@ def main() -> None:
     todo = {
         "hour": (
             hour(),
-            "faza13_scanwatch.log",
+            "The hour of the scan, from the report and the log",
             "clock",
             ["59 minutes 43 seconds", "97 Critical have no time: they are not in the file"],
         ),
@@ -74,7 +74,7 @@ def main() -> None:
             plan_figure(items),
             "gvmreport plan",
             "notepad",
-            [f"{len(items)} repairs", "counted from the list, not from a second scan"],
+            [f"{len(items)} repairs for what is in the file", "the 97 Critical results are not in it"],
         ),
     }
     for name, (fig, title, icon, status) in todo.items():
