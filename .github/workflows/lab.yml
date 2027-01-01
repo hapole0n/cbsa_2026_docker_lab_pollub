@@ -1,0 +1,27 @@
+# Started by a person in the tab Actions: pulls the targets, waits until they answer and lists their ports.
+name: Laboratory
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  targets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: make up
+      - run: make inventory
+      - run: gvmreport ports out/nmap.xml logi/faza13_report_full.xml
+      - if: always()
+        run: make down
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: inventory
+          path: out/
+          if-no-files-found: ignore

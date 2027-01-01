@@ -1,0 +1,13 @@
+# Joins the scanner to the network of the targets. It is used together with the file of Greenbone, which `make scanner`
+# fetches at a fixed commit and checks: docker compose -f lab/upstream/compose.yaml -f lab/greenbone.yaml
+# Only ospd-openvas, the service that sends the probes, sees the targets. gvmd, the database and the web page do not.
+services:
+  ospd-openvas:
+    networks:
+      default: {}
+      lab: {}
+
+networks:
+  lab:
+    external: true
+    name: cbsa-lab

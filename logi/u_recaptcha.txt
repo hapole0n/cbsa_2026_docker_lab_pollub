@@ -1,0 +1,13 @@
+# U5 — reCAPTCHA key w DVWA (rozdz. 7.4 książki)   2026-12-14
+# Klucze reCAPTCHA przechowuje plik konfiguracyjny DVWA:
+#   /var/www/html/config/config.inc.php  (pola recaptcha_public_key / recaptcha_private_key)
+
+$ docker exec dvwa grep -n recaptcha /var/www/html/config/config.inc.php
+28:#   You'll need to generate your own keys at: https://www.google.com/recaptcha/admin/create
+29:$_DVWA[ 'recaptcha_public_key' ]  = '';
+30:$_DVWA[ 'recaptcha_private_key' ] = '';
+
+# Oba pola są puste — w lokalnym laboratorium klucz nie jest wymagany:
+# moduł "Insecure CAPTCHA" można przećwiczyć bez działającej usługi Google reCAPTCHA,
+# ponieważ aplikacja nie jest wystawiona publicznie. Klucz (publiczny + prywatny)
+# pozyskuje się z panelu https://www.google.com/recaptcha/admin/create, rejestrując domenę.

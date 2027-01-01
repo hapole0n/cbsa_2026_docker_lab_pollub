@@ -1,0 +1,13 @@
+# najnowsza wersja statyczna: 29.10.2
+76M docker-29.10.2.tgz
+# zawartosc archiwum:
+containerd
+containerd-shim-runc-v2
+ctr
+docker
+docker-init
+docker-proxy
+dockerd
+runc
+Docker version 29.10.2, build d47b472
+Docker version 29.10.2, build 57d3ebd

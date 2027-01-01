@@ -1,0 +1,28 @@
+# U2 — Typowe błędy instalacji Dockera (rozdz. 2.8 książki)   2026-12-14
+# Każdy błąd odtworzono realnie w kontenerze i pokazano naprawę.
+
+# ========== BŁĄD 1: demon Docker nie jest uruchomiony ==========
+# wywołanie klienta przy zatrzymanej usłudze (pakiet docker.io, klasyczny komunikat):
+$ docker ps
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+# nowszy klient (docker-ce) formułuje to samo inaczej:
+$ docker ps
+failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is
+correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory
+# naprawa — uruchomić usługę:
+$ sudo systemctl start docker        # lub: sudo service docker start
+
+# ========== BŁĄD 2: zduplikowane repozytorium ==========
+# ten sam wpis źródła w dwóch plikach w /etc/apt/sources.list.d/ powoduje kolizję:
+$ apt-get update
+W: Target Packages (stable/binary-amd64/Packages) is configured multiple times in
+   /etc/apt/sources.list.d/docker-copy.list:1 and /etc/apt/sources.list.d/docker.list:1
+# naprawa — usunąć powielony plik źródła (zostawić jeden wpis dla danej wersji),
+# aby apt nie musiał rozstrzygać, z którego repozytorium pobrać pakiet.
+
+# ========== BŁĄD 3: brak uprawnień do gniazda Dockera ==========
+# klient uruchomiony jako użytkownik spoza grupy docker i bez sudo:
+$ docker ps
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
+# naprawa — dodać konto do grupy docker (nowa sesja) albo używać sudo (zob. sekcja 4):
+$ sudo usermod -aG docker $USER    # + ponowne logowanie

@@ -1,0 +1,6 @@
+# dnf-plugins-core zainstalowane
+Adding repo from: https://download.docker.com/linux/fedora/docker-ce.repo
+# repo Docker dodane (Fedora 40 = dnf4, skladnia --add-repo)
+# pakiety docker-ce zainstalowane
+Docker version 28.1.1, build 01f442b
+Docker version 28.1.1, build 4eba377

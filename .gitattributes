@@ -1,0 +1,6 @@
+* text=auto eol=lf
+logi/** -text
+sprawozdanie/** -text
+*.png binary
+*.webp binary
+*.gif binary

@@ -1,0 +1,14 @@
+Unable to find image 'rockylinux:9' locally
+9: Pulling from library/rockylinux
+a6e1651b4352: Pulling fs layer
+f6674dd2e393: Download complete
+a6e1651b4352: Download complete
+a6e1651b4352: Pull complete
+Digest: sha256:03303863808e9cd79f0c58c833db3e5f9cde9f2abe16804a267b05dc54af86e4
+Status: Downloaded newer image for rockylinux:9
+# yum-utils zainstalowane
+Adding repo from: https://download.docker.com/linux/centos/docker-ce.repo
+# repo Docker dodane
+# pakiety docker-ce zainstalowane
+Docker version 29.10.2, build d47b472
+Docker version 29.10.2, build 57d3ebd
