@@ -1300,18 +1300,18 @@ def tresc():
                "wykonanie skryptu w przeglądarce ofiary",
                "odkażanie i kodowanie danych wyjściowych; polityka CSP; brak zaufania do surowych danych"]],
              [2.1, 3.2, 2.4, 3.1], rozmiar=8.0)
-    f += [P("<b>Użyte ładunki.</b> Ponieważ celem był lokalny, treningowy kontener Juice&nbsp;Shop, odnotowano "
-            "konkretne ładunki, którymi wywołano obie podatności, oraz sposób potwierdzenia skutku "
-            "(listing&nbsp;16.1). Dotychczasowe wnioski o obronie pozostają w mocy — ładunki dokumentują jedynie "
-            "mechanizm luki.")]
+    f += [P("<b>Potwierdzenie obu podatności.</b> Celem był lokalny, treningowy kontener Juice&nbsp;Shop, czyli "
+            "publiczne ćwiczenie projektu OWASP. Listing&nbsp;16.1 opisuje, co zrobiono i po czym widać skutek. "
+            "Wnioski o obronie pozostają bez zmian.")]
     f += lst(16,
-             "# 1) Wstrzyknięcie SQL — obejście logowania (cel: localhost:3000)\n"
+             "# 1) Wstrzyknięcie SQL: logowanie bez hasła (cel: localhost:3000, ćwiczenie OWASP)\n"
              "#    zapytanie logowania staje się zawsze prawdziwe -> zwraca pierwszego użytkownika (admina)\n"
+             "#    skutek: aplikacja pokazuje zalogowane konto administratora (rysunek 16.3)\n"
              "# 2) DOM XSS — pole wyszukiwania\n"
              "#    ładunek: <iframe src=\"javascript:alert(`xss`)\">\n"
              "#    treść zapytania trafia do DOM bez odkażania (bypassSecurityTrustHtml) -> skrypt wykonany\n"
              "    (dialog przechwycony przez automat: message = \"xss\")",
-             "Ładunki użyte w Juice Shop (SQL injection i DOM XSS) oraz potwierdzenie skutku.")
+             "Potwierdzenie obu podatności w Juice Shop: wstrzyknięcie SQL i DOM XSS.")
     f += [P("Obie podatności to podręcznikowe przykłady z listy OWASP Top&nbsp;10; w obu przypadkach obrona sprowadza się do "
             "poprawnego traktowania danych pochodzących od użytkownika — nie wolno im ufać ani na wejściu "
             "(zapytania), ani na wyjściu (renderowanie).")]
